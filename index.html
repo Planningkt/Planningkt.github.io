@@ -216,8 +216,8 @@ button.pill:hover{filter:brightness(.96)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--muted)}
 @media (min-width:1100px){
   .twrap{overflow-x:auto}
-  .tbl{min-width:1230px;gap:6px}
-  .thead,.drow{display:grid;grid-template-columns:minmax(150px,1.6fr) 84px 44px 82px 60px 60px 88px 50px 50px 50px 104px 272px 76px;gap:6px;align-items:center}
+  .tbl{min-width:1262px;gap:6px}
+  .thead,.drow{display:grid;grid-template-columns:minmax(150px,1.6fr) 84px 44px 82px 60px 60px 88px 50px 50px 50px 104px 262px 112px;gap:6px;align-items:center}
   .thead{background:linear-gradient(115deg,var(--band1),var(--band2));color:#fff;border-radius:11px;padding:11px 12px;font:700 11px var(--f-head);letter-spacing:.08em;text-transform:uppercase}
   .thead span{text-align:center}.thead span:first-child{text-align:left}
   .drow{padding:8px 12px;border-radius:11px}
@@ -228,6 +228,25 @@ button.pill:hover{filter:brightness(.96)}
   .rcom{grid-column:1/-1;padding:0 0 2px 2px;flex:initial}
 }
 .stack{display:grid;gap:12px}
+.mav{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 10.5px var(--f-head);flex:none}
+.mav.unread{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);animation:pulse2 1.8s ease-in-out infinite}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}50%{box-shadow:0 0 0 2px var(--surface),0 0 0 7px transparent}}
+.cbtn{position:relative;height:34px;min-width:34px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:inline-flex;gap:5px;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font:700 12px var(--f-body)}
+.cbtn:hover{color:var(--brand);border-color:var(--brand)}
+.cbtn.unread{color:var(--onbrand);background:var(--accent);border-color:transparent}
+.rcom b{color:var(--ink)}
+.thread{display:grid;gap:10px;max-height:min(52vh,420px);overflow:auto;padding:4px 2px;align-content:start}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.msg.me{flex-direction:row-reverse;margin-left:auto}
+.bub{background:var(--chip);border-radius:14px 14px 14px 4px;padding:8px 11px;min-width:0}
+.msg.me .bub{background:var(--brand);color:var(--onbrand);border-radius:14px 14px 4px 14px}
+.bub small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.bub .who2{font-weight:700;font-size:12px}
+.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sendrow{display:flex;gap:8px;align-items:flex-end}
+.sendrow textarea{min-height:44px;height:44px;flex:1}
+.k-message .nico{background:var(--info-bg);color:var(--info-fg)}
+
 .empty{padding:30px 12px;text-align:center;color:var(--muted)}
 .chk{display:flex;gap:9px;align-items:center;font-size:13.5px;font-weight:500;color:var(--ink);min-height:36px}
 .chk input{width:20px;height:20px;accent-color:var(--brand)}
@@ -287,7 +306,7 @@ var ICON={
 var S={
   sb:null,session:null,booted:false,loading:false,loadedFor:null,recovery:false,err:'',
   me:null,people:new Map(),tasks:[],weekStart:mondayOf(new Date()),sel:null,view:'plan',chain:Promise.resolve(),
-  dossiers:[],tvaMap:new Map(),period:iso(new Date()).slice(0,7),dq:'',dfilter:'tous',notifs:[],bell:false,ring:false,poll:null,focusId:null
+  dossiers:[],msgs:[],reads:new Map(),chat:null,chatDraw:null,tvaMap:new Map(),period:iso(new Date()).slice(0,7),dq:'',dfilter:'tous',notifs:[],bell:false,ring:false,poll:null,focusId:null
 };
 
 /* ---------- helpers ---------- */
@@ -355,6 +374,38 @@ async function loadDossiers(){
   var t=await S.sb.from('tva').select('*').eq('period',S.period).limit(5000);
   if(t.error)throw t.error;
   S.tvaMap=new Map(t.data.map(function(x){return [x.dossier_id,x];}));
+  await loadMessages();
+}
+async function loadMessages(){
+  var m=await S.sb.from('messages').select('id,dossier_id,author_id,body,created_at').order('created_at',{ascending:true}).limit(5000);
+  if(m.error)throw m.error;
+  S.msgs=m.data;
+  var r=await S.sb.from('message_reads').select('dossier_id,seen_at').limit(5000);
+  if(r.error)throw r.error;
+  S.reads=new Map(r.data.map(function(x){return [x.dossier_id,x.seen_at];}));
+}
+function thread(did){return S.msgs.filter(function(m){return m.dossier_id===did;});}
+function isUnread(did){
+  var th=thread(did);if(!th.length)return false;
+  var last=th[th.length-1],seen=S.reads.get(did);
+  return last.author_id!==S.me.id&&(!seen||new Date(last.created_at)>new Date(seen));
+}
+function hue(id){var x=0,t=String(id||'');for(var i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))%360;return x;}
+function mavNode(id,extra){
+  var n=h('span',{class:'mav'+(extra?' '+extra:''),title:pfull(id),text:pini(id)||'?'});
+  n.style.background='hsl('+hue(id)+' 52% 40%)';return n;
+}
+function msgTime(ts){
+  var d=new Date(ts),n=new Date(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
+  return d.toDateString()===n.toDateString()?hm:pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+hm;
+}
+async function markSeen(did){
+  var now=new Date().toISOString();
+  S.reads.set(did,now);
+  await S.sb.from('message_reads').upsert({user_id:S.me.id,dossier_id:did,seen_at:now},{onConflict:'user_id,dossier_id'});
+  await S.sb.from('notifications').update({read_at:now}).eq('dossier_id',did).eq('kind','message').is('read_at',null);
+  try{await loadNotifs();}catch(e){}
+  renderTop();
 }
 function unreadCount(){return S.notifs.filter(function(n){return !n.read_at;}).length;}
 async function loadNotifs(){
@@ -372,7 +423,8 @@ async function pollTick(){
     var fresh=await loadNotifs();
     if(fresh.length){S.ring=true;toast(fresh[0].message);}
     var typing=document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
-    if(S.view==='dossiers'&&!$('#modal').firstChild&&!typing&&!S.bell){await loadDossiers();render();}
+    if(S.chat){await loadMessages();if(S.chatDraw)S.chatDraw();renderTop();}
+    else if(S.view==='dossiers'&&!$('#modal').firstChild&&!typing&&!S.bell){await loadDossiers();render();}
     else renderTop();
   }catch(e){}
 }
@@ -473,7 +525,7 @@ function bellNode(){
     if(!S.notifs.length)pop.append(h('div',{class:'empty',text:'Aucune alerte pour le moment. Vous serez prévenu ici dès qu’une TVA est prête ou validée.'}));
     S.notifs.forEach(function(x){
       pop.append(h('button',{class:'nitem k-'+x.kind+(x.read_at?'':' unread'),type:'button',onclick:function(){openNotif(x);}},
-        h('span',{class:'dot'}),h('span',{class:'nico',html:x.kind==='tva_validee'?ICON.check2:(x.kind==='tva_revoir'?ICON.dash:ICON.bell)}),
+        h('span',{class:'dot'}),h('span',{class:'nico',html:x.kind==='tva_validee'?ICON.check2:(x.kind==='tva_revoir'?ICON.dash:(x.kind==='message'?ICON.chat:ICON.bell))}),
         h('span',{style:'min-width:0'},h('b',{text:x.message}),h('small',{text:ago(x.created_at)}))));
     });
     wrap.append(h('div',{class:'scrim',onclick:function(){S.bell=false;renderTop();}}),pop);
@@ -490,9 +542,10 @@ async function openNotif(x){
   S.bell=false;
   if(!x.read_at)await S.sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',x.id);
   var m=/\((\d{4}-\d{2})\)\s*$/.exec(x.message);
-  if(m)S.period=m[1];
+  if(m&&x.kind!=='message')S.period=m[1];
   S.view='dossiers';S.dfilter='tous';S.dq='';S.focusId=x.dossier_id;
   await reloadDossiers();
+  if(x.kind==='message'){var dd=S.dossiers.filter(function(z){return z.id===x.dossier_id;})[0];if(dd)openChat(dd);}
 }
 function shiftWeek(n){S.weekStart=addDays(S.weekStart,n);reload();}
 
@@ -609,7 +662,8 @@ function dueTva(d){
 }
 function tvaOf(d){
   var row=S.tvaMap.get(d.id);
-  return {row:row||null,status:row?row.status:'encore',due:!!row||dueTva(d)};
+  return {row:row||null,status:row?row.status:'encore',due:!!row||dueTva(d),
+    frs_done:!!(row&&row.frs_done),client_done:!!(row&&row.client_done),bank_done:!!(row&&row.bank_done),situation:row?row.situation:'en_cours'};
 }
 function canManage(){return S.me&&S.me.role!=='collab';}
 function pini(id){var p=id&&S.people.get(id);return p?initials(pname(p)):'';}
@@ -617,6 +671,13 @@ function pfull(id){var p=id&&S.people.get(id);return p?pname(p):'Non attribué';
 
 async function patchDossier(d,patch){
   var r=await S.sb.from('dossiers').update(patch).eq('id',d.id);
+  if(r.error){toast('Modification refusée : '+r.error.message);return;}
+  await reloadDossiers();
+}
+async function setMonth(d,patch){
+  var cur=S.tvaMap.get(d.id);
+  var r=cur?await S.sb.from('tva').update(patch).eq('id',cur.id)
+           :await S.sb.from('tva').insert(Object.assign({dossier_id:d.id,period:S.period},patch));
   if(r.error){toast('Modification refusée : '+r.error.message);return;}
   await reloadDossiers();
 }
@@ -628,11 +689,11 @@ async function setTva(d,status){
   await reloadDossiers();
   toast(status==='prete'?'TVA marquée prête : le responsable est prévenu.':status==='validee'?'TVA validée : le collaborateur est prévenu.':'TVA remise à « encore ».');
 }
-function yn(d,key,label){
-  var on=!!d[key],b=h('button',{class:'yn '+(on?'on':'off'),type:'button',html:on?ICON.check2:ICON.dash,
-    title:label+' : '+(on?'fait':'pas fait'),'aria-label':label+' : '+(on?'fait':'pas fait')+'. Cliquer pour changer',
-    onclick:function(){var p={};p[key]=!on;patchDossier(d,p);}});
-  return b;
+function yn(d,t,key,label){
+  var on=!!t[key],lock=!canManage()&&t.status==='validee';
+  return h('button',{class:'yn '+(on?'on':'off'),type:'button',html:on?ICON.check2:ICON.dash,disabled:lock,
+    title:label+' : '+(on?'fait':'pas fait')+(lock?' (TVA validée)':''),'aria-label':label+' : '+(on?'fait':'pas fait')+'. Cliquer pour changer',
+    onclick:function(){var p={};p[key]=!on;setMonth(d,p);}});
 }
 
 function renderDossiers(main){
@@ -678,7 +739,7 @@ function renderDossiers(main){
       h('strong',{text:periodLabel()}),
       h('button',{class:'btn icon',type:'button','aria-label':'Mois suivant',html:ICON.next,onclick:function(){shiftPeriod(1);}}),
       h('button',{class:'btn',type:'button',text:'Ce mois-ci',onclick:function(){S.period=iso(new Date()).slice(0,7);reloadDossiers();}})),
-    h('div',{class:'tool2'},search,mine?h('button',{class:'btn primary',type:'button',html:ICON.plus+' Nouveau dossier',onclick:function(){openDossier(null);}}):null),
+    h('div',{class:'tool2'},search,h('button',{class:'btn primary',type:'button',html:ICON.plus+' Nouveau dossier',onclick:function(){openDossier(null);}})),
     h('div',{class:'tool2'},chips),host);
 
   function draw(){
@@ -695,7 +756,7 @@ function renderDossiers(main){
     host.replaceChildren();
     if(!all.length){
       host.append(h('div',{class:'panel empty'},h('h2',{text:'Aucun dossier pour le moment'}),
-        h('p',{class:'sub',text:mine?'Cliquez sur « Nouveau dossier » pour ajouter le premier. Chaque dossier est rattaché à un chef de mission et à un collaborateur.':'Votre responsable doit vous attribuer des dossiers.'})));
+        h('p',{class:'sub',text:'Cliquez sur « Nouveau dossier » pour ajouter le premier.'+(mine?' Chaque dossier est rattaché à un chef de mission et à un collaborateur.':' Il sera rattaché à votre portefeuille.')})));
       return;
     }
     if(!rows.length){host.append(h('div',{class:'empty',text:'Aucun dossier ne correspond à cette recherche.'}));return;}
@@ -714,10 +775,10 @@ function renderDossiers(main){
 }
 
 function dossierRow(d,t){
-  var mine=canManage();
+  var mine=canManage(),th=thread(d.id),last=th.length?th[th.length-1]:null,unr=isUnread(d.id);
   var cell=function(label,node,cls){return h('div',{class:'c'+(cls?' '+cls:''),'data-l':label},node);};
-  var sit=h('button',{class:'pill '+(d.situation==='termine'?'ok':'warn'),type:'button',text:d.situation==='termine'?'Terminé':'En cours',
-    title:'Cliquer pour changer',onclick:function(){patchDossier(d,{situation:d.situation==='termine'?'en_cours':'termine'});}});
+  var sit=h('button',{class:'pill '+(t.situation==='termine'?'ok':'warn'),type:'button',text:t.situation==='termine'?'Terminé':'En cours',
+    disabled:!mine&&t.status==='validee',title:'Cliquer pour changer (propre à ce mois)',onclick:function(){setMonth(d,{situation:t.situation==='termine'?'en_cours':'termine'});}});
   var bq=h('button',{class:'pill '+(d.bank_connected?'ok':'bad'),type:'button',title:'Cliquer pour changer',
     onclick:function(){patchDossier(d,{bank_connected:!d.bank_connected});}},h('i'),d.bank_connected?'Connectée':'Déconnectée');
 
@@ -745,23 +806,68 @@ function dossierRow(d,t){
     cell('EP',h('span',{class:'ini',title:pfull(d.chef_id),text:pini(d.chef_id)||'—'})),
     cell('Collab',h('span',{class:'ini',title:pfull(d.collab_id),text:pini(d.collab_id)||'—'})),
     cell('Situation',sit),
-    cell('FRS',yn(d,'frs_done','Fournisseurs')),
-    cell('Client',yn(d,'client_done','Client')),
-    cell('Banque',yn(d,'bank_done','Banque')),
+    cell('FRS',yn(d,t,'frs_done','Fournisseurs')),
+    cell('Client',yn(d,t,'client_done','Client')),
+    cell('Banque',yn(d,t,'bank_done','Banque')),
     cell('Situation BQ',bq),
     tv,
     h('div',{class:'c cact'},
-      h('button',{class:'ibtn'+(d.comment?' has':''),type:'button',title:d.comment||'Ajouter un commentaire','aria-label':'Commentaire',html:ICON.chat,onclick:function(){openDossier(d);}}),
+      last?mavNode(last.author_id,unr?'unread':''):null,
+      h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce dossier','aria-label':'Discussion, '+th.length+' message'+(th.length>1?'s':'')+(unr?', nouveau':''),onclick:function(){openChat(d);}},
+        h('span',{html:ICON.chat}),th.length?String(th.length):null),
       h('button',{class:'ibtn',type:'button',title:'Modifier','aria-label':'Modifier le dossier '+d.name,html:ICON.edit,onclick:function(){openDossier(d);}})));
-  if(d.comment)row.append(h('div',{class:'rcom',text:d.comment}));
+  if(last)row.append(h('div',{class:'rcom'},h('b',{text:pini(last.author_id)+' : '}),last.body.length>150?last.body.slice(0,150)+'…':last.body));
+  else if(d.comment)row.append(h('div',{class:'rcom',text:d.comment}));
   return row;
+}
+
+function openChat(d){
+  S.chat=d.id;
+  var list=h('div',{class:'thread',role:'log','aria-live':'polite'});
+  var ta=h('textarea',{id:'cm',maxlength:'1000',placeholder:'Écrire un message…','aria-label':'Message'});
+  var send=h('button',{class:'btn primary',type:'submit',text:'Envoyer'});
+  var ferr=h('div',{class:'ferr',role:'alert'});
+  function draw(){
+    var th=thread(d.id),atEnd=list.scrollTop+list.clientHeight>=list.scrollHeight-40||!list.childNodes.length;
+    list.replaceChildren();
+    if(!th.length)list.append(h('div',{class:'empty',text:'Aucun message. Écrivez le premier : le chef de mission et le collaborateur de ce dossier seront prévenus.'}));
+    th.forEach(function(m){
+      var me=m.author_id===S.me.id;
+      list.append(h('div',{class:'msg'+(me?' me':'')},mavNode(m.author_id),
+        h('div',{class:'bub'},h('span',{class:'who2',text:me?'Vous':pfull(m.author_id)}),h('p',{text:m.body}),h('small',{text:msgTime(m.created_at)}))));
+    });
+    if(atEnd)list.scrollTop=list.scrollHeight;
+  }
+  S.chatDraw=draw;
+  var form=h('form',{class:'dlg wide',role:'dialog','aria-modal':'true','aria-label':'Discussion '+d.name},
+    h('div',{class:'dact'},h('h2',{text:'Discussion · '+d.name}),h('button',{class:'btn',type:'button',text:'Fermer',onclick:closeModal})),
+    list,ferr,h('div',{class:'sendrow'},ta,send));
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var body=ta.value.trim();if(!body)return;
+    send.disabled=true;ferr.textContent='';
+    var r=await S.sb.from('messages').insert({dossier_id:d.id,author_id:S.me.id,body:body});
+    send.disabled=false;
+    if(r.error){ferr.textContent='Message non envoyé : '+r.error.message;return;}
+    ta.value='';
+    try{await loadMessages();}catch(x){}
+    draw();ta.focus();markSeen(d.id);
+  });
+  ta.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia&&matchMedia('(pointer:fine)').matches){e.preventDefault();form.requestSubmit();}
+  });
+  var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)closeModal();}},form);
+  $('#modal').replaceChildren(ov);
+  document.addEventListener('keydown',escClose);
+  draw();ta.focus();
+  markSeen(d.id);
 }
 
 function openDossier(cur){
   var mine=canManage(),people=planPeople(),seen=new Set(people.map(function(p){return p.id;}));
   ['chef_id','collab_id'].forEach(function(k){if(cur&&cur[k]&&!seen.has(cur[k])&&S.people.has(cur[k])){people.push(S.people.get(cur[k]));seen.add(cur[k]);}});
-  var d=cur||{name:'',activity:'',form:'',closing_date:'',fq:'M',chef_id:S.me.role==='chef'?S.me.id:'',collab_id:'',situation:'en_cours',frs_done:false,client_done:false,bank_done:false,bank_connected:true,comment:''};
-  var locked=!!cur&&!mine;
+  var d=cur||{name:'',activity:'',form:'',closing_date:'',fq:'M',chef_id:S.me.role==='chef'?S.me.id:'',collab_id:'',bank_connected:true,comment:''};
+  var locked=false;
   function sel(id,opts,val,dis){
     var e=h('select',{id:id});
     opts.forEach(function(o){e.append(h('option',{value:o[0],text:o[1]}));});
@@ -777,12 +883,11 @@ function openDossier(cur){
   var ep=sel('dep',epOpts,d.chef_id,locked);
   var coOpts=[['','— Aucun —']].concat(people.map(function(p){return [p.id,pname(p)];}));
   var co=sel('dco',coOpts,d.collab_id,locked);
-  var sit=sel('dsi',[['en_cours','En cours'],['termine','Terminé']],d.situation);
-  function chk(id,label,v){var i=h('input',{type:'checkbox',id:id});i.checked=!!v;return [i,h('label',{class:'chk',for:id},i,label)];}
-  var cF=chk('cf','Fournisseurs : fait',d.frs_done),cC=chk('cc','Client : fait',d.client_done),cB=chk('cb','Banque : fait',d.bank_done),cK=chk('ck','Banque connectée',d.bank_connected);
+    function chk(id,label,v){var i=h('input',{type:'checkbox',id:id});i.checked=!!v;return [i,h('label',{class:'chk',for:id},i,label)];}
+  var cK=chk('ck','Banque connectée',d.bank_connected);
   var com=h('textarea',{id:'dm',maxlength:'1000',placeholder:'Remarque sur le dossier'});com.value=d.comment||'';
   var ferr=h('div',{class:'ferr',role:'alert'}),armed=false;
-  var del=cur&&mine?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){
+  var del=cur&&(mine||cur.created_by===S.me.id)?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){
     if(!armed){armed=true;del.textContent='Confirmer la suppression';return;}
     closeModal();
     S.sb.from('dossiers').delete().eq('id',cur.id).then(function(r){
@@ -794,19 +899,17 @@ function openDossier(cur){
     h('label',{for:'dn'},'Dossier',name),
     h('div',{class:'g2'},h('label',{for:'da'},'Activité',act),h('label',{for:'df'},'Forme',form,dl)),
     h('div',{class:'g2'},h('label',{for:'dc'},'Date de clôture',clo),h('label',{for:'dfq'},'Fréquence TVA (FQ)',fq)),
-    h('div',{class:'g2'},h('label',{for:'dep'},'EP (chef de mission)',ep),h('label',{for:'dco'},'Collaborateur',co)),
-    h('label',{for:'dsi'},'Situation',sit),
-    h('div',{class:'g2'},cF[1],cC[1],cB[1],cK[1]),
-    h('label',{for:'dm'},'Commentaire',com),ferr,
+    mine?h('div',{class:'g2'},h('label',{for:'dep'},'EP (chef de mission)',ep),h('label',{for:'dco'},'Collaborateur',co)):h('p',{class:'note',text:'Ce dossier est rattaché à votre portefeuille. Les cases Fournisseurs, Client et Banque se cochent chaque mois dans le tableau.'}),
+    h('div',{class:'g2'},cK[1]),
+    h('label',{for:'dm'},'Remarque fixe du dossier',com),ferr,
     h('div',{class:'dact'},del,h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Annuler',onclick:closeModal}),h('button',{class:'btn primary',type:'submit',text:'Enregistrer'}))));
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var n=name.value.trim();
     if(!n){ferr.textContent='Indiquez le nom du dossier.';name.focus();return;}
-    if(!locked&&!ep.value&&!co.value){ferr.textContent='Choisissez au moins un chef de mission ou un collaborateur.';return;}
-    var row={activity:act.value.trim()||null,form:form.value.trim()||null,closing_date:clo.value||null,fq:fq.value,situation:sit.value,
-      frs_done:cF[0].checked,client_done:cC[0].checked,bank_done:cB[0].checked,bank_connected:cK[0].checked,comment:com.value.trim()||null};
-    if(!locked){row.name=n;row.chef_id=ep.value||null;row.collab_id=co.value||null;}
+    if(mine&&!ep.value&&!co.value){ferr.textContent='Choisissez au moins un chef de mission ou un collaborateur.';return;}
+    var row={activity:act.value.trim()||null,form:form.value.trim()||null,closing_date:clo.value||null,fq:fq.value,bank_connected:cK[0].checked,comment:com.value.trim()||null};
+    row.name=n;if(mine){row.chef_id=ep.value||null;row.collab_id=co.value||null;}else if(!cur){row.collab_id=S.me.id;row.chef_id=S.me.manager_id||null;}
     closeModal();
     (cur?S.sb.from('dossiers').update(row).eq('id',cur.id):S.sb.from('dossiers').insert(row)).then(function(r){
       if(r.error)toast('Enregistrement refusé : '+r.error.message);else toast(cur?'Dossier mis à jour.':'Dossier ajouté.');
@@ -820,7 +923,7 @@ function openDossier(cur){
 }
 
 /* ---------- task dialog ---------- */
-function closeModal(){$('#modal').replaceChildren();document.removeEventListener('keydown',escClose);}
+function closeModal(){var wasChat=S.chat;S.chat=null;S.chatDraw=null;$('#modal').replaceChildren();document.removeEventListener('keydown',escClose);if(wasChat)render();}
 function escClose(e){if(e.key==='Escape')closeModal();}
 function openTask(o){
   var cur=o.task||null,people=planPeople(),minutes=cur?cur.minutes:30;
