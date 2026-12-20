@@ -214,7 +214,7 @@ button.pill:hover{filter:brightness(.96)}
 .pbar i{display:block;height:100%}
 .pbar .a{background:var(--ok-fg)}.pbar .b{background:var(--accent)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--muted)}
-@media (min-width:1100px){
+@media (min-width:1100px),print{
   .twrap{overflow-x:auto}
   .tbl{min-width:1262px;gap:6px}
   .thead,.drow{display:grid;grid-template-columns:minmax(150px,1.6fr) 84px 44px 82px 60px 60px 88px 50px 50px 50px 104px 262px 112px;gap:6px;align-items:center}
@@ -228,6 +228,41 @@ button.pill:hover{filter:brightness(.96)}
   .rcom{grid-column:1/-1;padding:0 0 2px 2px;flex:initial}
 }
 .stack{display:grid;gap:12px}
+.urg{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;padding:1px 6px;font:700 10px var(--f-body);letter-spacing:.06em;margin-right:6px;vertical-align:1px}
+.task.urgent{box-shadow:inset 3px 0 0 var(--bad)}
+.rep{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.rep:hover{color:var(--brand);border-color:var(--brand)}
+.tool2 select.fsel{width:auto;max-width:230px;border-radius:99px;padding:6px 14px;min-height:36px;font-size:13px;font-weight:600;background:var(--surface)}
+.itb.prete{background:var(--info-bg);color:var(--info-fg)}
+.k-tache_urgente .nico{background:var(--bad-bg);color:var(--bad-fg)}
+.k-bilan_pret .nico{background:var(--info-bg);color:var(--info-fg)}
+.k-bilan_valide .nico{background:var(--ok-bg);color:var(--ok-fg)}
+.k-bilan_revoir .nico{background:var(--warn-bg);color:var(--warn-fg)}
+.opt{display:grid;gap:8px}
+.opt button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 13px;min-height:46px;font-weight:600;cursor:pointer}
+.opt button:hover{border-color:var(--brand)}
+.opt button small{display:block;color:var(--muted);font-weight:400}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;padding:0}
+  .top,.tool2,.mnav,.cact,#toast,#modal,.scrim{display:none!important}
+  .twrap{overflow:visible}
+  .tbl,.tbl.bil{zoom:.6}
+  .drow{break-inside:avoid;box-shadow:none}
+  @page{size:landscape;margin:8mm}
+}
+
+.askbox{display:grid;gap:10px}
+.ansl{display:grid;gap:10px;max-height:min(55vh,460px);overflow:auto;align-content:start;padding:2px}
+.qb{justify-self:end;background:var(--brand);color:var(--onbrand);border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:88%;overflow-wrap:anywhere}
+.ab{justify-self:start;background:var(--chip);border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:100%;display:grid;gap:7px;min-width:0}
+.ab h3{margin:0;font:700 14px var(--f-head);overflow-wrap:anywhere}
+.ab .ln{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;font-size:13px;overflow-wrap:anywhere}
+.ab .ln>b{min-width:62px;color:var(--muted);font-weight:600}
+.ab hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+.ex{display:flex;gap:6px;flex-wrap:wrap}
+.ex button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;min-height:34px;font-size:12.5px;font-weight:600;cursor:pointer}
+
 .mo{display:inline-block;border-radius:7px;padding:3px 9px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
 .mo.m1,.mo.m5,.mo.m9{background:var(--ok-bg);color:var(--ok-fg)}
 .mo.m2,.mo.m6,.mo.m10{background:var(--warn-bg);color:var(--warn-fg)}
@@ -244,9 +279,9 @@ button.pill:hover{filter:brightness(.96)}
 .itb.nc{background:var(--idle-bg);color:var(--idle-fg)}
 .irow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
 .irow>span{font-weight:600;font-size:13px;grid-column:1/-1;margin-bottom:-4px;color:var(--muted)}
-@media (min-width:1100px){
-  .tbl.bil{min-width:1720px}
-  .tbl.bil .thead,.tbl.bil .drow{grid-template-columns:minmax(190px,1.4fr) 92px 56px 60px 92px 92px 110px 88px 210px 132px repeat(5,66px) 112px}
+@media (min-width:1100px),print{
+  .tbl.bil{min-width:1560px}
+  .tbl.bil .thead,.tbl.bil .drow{grid-template-columns:minmax(190px,1.4fr) 92px 56px 60px 92px 80px 228px 96px 132px repeat(5,72px) 56px}
   .tbl.bil .cname{position:sticky;left:0;z-index:2;background:var(--surface);padding-right:8px}
   .tbl.bil .thead span:first-child{position:sticky;left:0;z-index:2;background:var(--band1);padding:6px 0;margin:-6px 0}
 }
@@ -318,6 +353,8 @@ var ICON={
   plus:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   prev:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  rep:'<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10a6 6 0 016-6h4m0 0l-2.2-2.2M14 4l-2.2 2.2M16 10a6 6 0 01-6 6H6m0 0l2.2 2.2M6 16l2.2-2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ask:'<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   bell:'<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 8a5 5 0 0110 0c0 4 1.5 5 1.5 5h-13S5 12 5 8zM8.3 16a1.8 1.8 0 003.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   chat:'<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 011.5 1.5v6a1.5 1.5 0 01-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 012.5 12V6A1.5 1.5 0 014 4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   edit:'<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 16l.8-3.6L13.6 3.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3L7.6 15.2 4 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -327,9 +364,9 @@ var ICON={
 };
 
 var S={
-  sb:null,session:null,booted:false,loading:false,loadedFor:null,recovery:false,err:'',
+  ask:[],sb:null,session:null,booted:false,loading:false,loadedFor:null,recovery:false,err:'',
   me:null,people:new Map(),tasks:[],weekStart:mondayOf(new Date()),sel:null,view:'plan',chain:Promise.resolve(),
-  dossiers:[],bilans:[],exo:new Date().getFullYear(),bq:'',bfilter:'tous',msgs:[],reads:new Map(),chat:null,chatDraw:null,tvaMap:new Map(),period:iso(new Date()).slice(0,7),dq:'',dfilter:'tous',notifs:[],bell:false,ring:false,poll:null,focusId:null
+  fChef:'',fCollab:'',pChef:'',dossiers:[],bilans:[],exo:new Date().getFullYear(),bq:'',bfilter:'tous',msgs:[],reads:new Map(),chat:null,chatDraw:null,tvaMap:new Map(),period:iso(new Date()).slice(0,7),dq:'',dfilter:'tous',notifs:[],bell:false,ring:false,poll:null,focusId:null
 };
 
 /* ---------- helpers ---------- */
@@ -385,7 +422,7 @@ async function loadPeople(){
   S.me=S.people.get(S.session.user.id)||null;
 }
 async function loadWeek(){
-  var r=await S.sb.from('tasks').select('id,person_id,task_date,client,description,minutes,done,created_at')
+  var r=await S.sb.from('tasks').select('id,person_id,task_date,client,description,minutes,done,urgent,created_by,created_at')
     .gte('task_date',iso(S.weekStart)).lte('task_date',iso(addDays(S.weekStart,4))).order('created_at').limit(1000);
   if(r.error)throw r.error;
   S.tasks=r.data;
@@ -437,7 +474,7 @@ async function markSeen(did,topic){
 }
 function unreadCount(){return S.notifs.filter(function(n){return !n.read_at;}).length;}
 async function loadNotifs(){
-  var r=await S.sb.from('notifications').select('id,dossier_id,kind,message,topic,created_at,read_at').order('created_at',{ascending:false}).limit(40);
+  var r=await S.sb.from('notifications').select('id,dossier_id,kind,message,topic,ref_date,created_at,read_at').order('created_at',{ascending:false}).limit(40);
   if(r.error)throw r.error;
   var old=new Set(S.notifs.map(function(n){return n.id;})),fresh=r.data.filter(function(n){return !n.read_at&&!old.has(n.id);});
   S.notifs=r.data;
@@ -515,7 +552,7 @@ function renderTop(){
     if(!S.loading){
       tools.append(h('div',{class:'nav',role:'group','aria-label':'Pages'},
         h('button',{type:'button','aria-pressed':String(S.view==='plan'),text:'Planning',onclick:function(){S.view='plan';S.bell=false;render();}}),
-        h('button',{type:'button','aria-pressed':String(S.view==='dossiers'),text:'Dossiers',onclick:function(){S.view='dossiers';S.bell=false;render();}}),
+        h('button',{type:'button','aria-pressed':String(S.view==='dossiers'),text:'TVA',onclick:function(){S.view='dossiers';S.bell=false;render();}}),
         h('button',{type:'button','aria-pressed':String(S.view==='bilans'),text:'Bilans',onclick:function(){S.view='bilans';S.bell=false;render();}})));
     }
     if(S.view==='plan'&&!S.loading){
@@ -528,7 +565,7 @@ function renderTop(){
       tools.append(h('button',{class:'btn'+(S.view==='admin'?' primary':''),type:'button',text:S.view==='admin'?'Retour':'Équipe et accès',
         onclick:function(){S.view=S.view==='admin'?'plan':'admin';S.bell=false;render();}}));
     }
-    if(!S.loading)tools.append(bellNode());
+    if(!S.loading)tools.append(h('button',{class:'btn',type:'button',html:ICON.ask+' Demander',onclick:openAsk}),bellNode());
   }
   if(S.session)tools.append(h('button',{class:'btn',type:'button',text:'Se déconnecter',onclick:function(){S.sb.auth.signOut();}}));
   top.replaceChildren(h('header',{class:'top'},
@@ -555,7 +592,7 @@ function bellNode(){
     if(!S.notifs.length)pop.append(h('div',{class:'empty',text:'Aucune alerte pour le moment. Vous serez prévenu ici dès qu’une TVA est prête ou validée.'}));
     S.notifs.forEach(function(x){
       pop.append(h('button',{class:'nitem k-'+x.kind+(x.read_at?'':' unread'),type:'button',onclick:function(){openNotif(x);}},
-        h('span',{class:'dot'}),h('span',{class:'nico',html:x.kind==='tva_validee'?ICON.check2:(x.kind==='tva_revoir'?ICON.dash:(x.kind==='message'?ICON.chat:ICON.bell))}),
+        h('span',{class:'dot'}),h('span',{class:'nico',html:notifIcon(x.kind)}),
         h('span',{style:'min-width:0'},h('b',{text:x.message}),h('small',{text:ago(x.created_at)}))));
     });
     wrap.append(h('div',{class:'scrim',onclick:function(){S.bell=false;renderTop();}}),pop);
@@ -568,9 +605,26 @@ async function markAllRead(){
   try{await loadNotifs();}catch(e){}
   renderTop();
 }
+function notifIcon(k){
+  if(k==='tva_validee'||k==='bilan_valide')return ICON.check2;
+  if(k==='tva_revoir'||k==='bilan_revoir')return ICON.dash;
+  if(k==='message')return ICON.chat;
+  if(k==='tache_urgente')return ICON.rep;
+  return ICON.bell;
+}
 async function openNotif(x){
   S.bell=false;
   if(!x.read_at)await S.sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',x.id);
+  if(x.kind==='tache_urgente'){
+    S.view='plan';S.sel=S.me.id;
+    if(x.ref_date){var q=x.ref_date.split('-');S.weekStart=mondayOf(new Date(+q[0],+q[1]-1,+q[2]));}
+    try{await loadNotifs();}catch(e){}
+    await reload();return;
+  }
+  if(/^bilan_/.test(x.kind)){
+    S.view='bilans';if(x.ref_date)S.exo=+x.ref_date.slice(0,4);S.bfilter='tous';S.bq='';S.focusId=x.dossier_id;
+    await reloadDossiers();return;
+  }
   var m=/\((\d{4}-\d{2})\)\s*$/.exec(x.message);
   if(m&&x.kind!=='message')S.period=m[1];
   S.view=(x.kind==='message'&&x.topic==='bilan')?'bilans':'dossiers';S.dfilter='tous';S.dq='';S.focusId=x.dossier_id;
@@ -613,8 +667,17 @@ function renderNewPassword(main){
 }
 
 function renderPlan(main){
-  var list=planPeople();
+  var list=planPeople(),chefs=planChefs(list);
+  if(S.pChef&&!chefs.some(function(c){return c.id===S.pChef;}))S.pChef='';
+  if(S.pChef)list=list.filter(function(p){return inChefScope(p,S.pChef);});
   if(!list.length){main.append(h('div',{class:'state',text:'Aucun planning à afficher.'}));return;}
+  if(chefs.length>1){
+    var cs=h('select',{class:'fsel',id:'pc','aria-label':'Filtrer par chef de mission'});
+    cs.append(h('option',{value:'',text:'Tous les chefs de mission'}));
+    chefs.forEach(function(c){cs.append(h('option',{value:c.id,text:pname(c)}));});
+    cs.value=S.pChef;cs.addEventListener('change',function(){S.pChef=cs.value;render();});
+    main.append(h('div',{class:'tool2'},cs));
+  }
   if(!S.sel||!list.some(function(p){return p.id===S.sel;}))S.sel=list.some(function(p){return p.id===S.me.id;})?S.me.id:list[0].id;
   var sp=S.people.get(S.sel);
 
@@ -636,7 +699,7 @@ function renderPlan(main){
       pct=n?Math.round(done.length/n*100):0;
   var ring=h('div',{class:'ring'},h('span',{text:pct+'%'}));ring.style.setProperty('--p',pct);
   main.append(h('section',{class:'band'},
-    h('div',{},h('h1',{text:'Planning hebdomadaire'}),h('p',{text:'Suivi des tâches · Semaine du '+rangeLabel()}),h('span',{class:'tag',text:ROLES[sp.role].label+' : '+pname(sp)})),
+    h('div',{},h('h1',{text:'Planning hebdomadaire'}),h('p',{text:'Suivi des tâches · Semaine du '+rangeLabel()}),h('span',{class:'tag',text:ROLES[sp.role].label+' : '+pname(sp)}),n-done.length?h('button',{class:'add',type:'button',style:'margin-left:8px',html:ICON.rep+' Reporter les non terminées',onclick:function(){openReport(tasks.filter(function(x){return !x.done;}));}}):null),
     h('div',{class:'status'},h('div',{},h('b',{text:!n?'Rien de planifié':(pct===100?'Semaine bouclée':'Semaine en cours')}),
       h('span',{text:done.length+' tâche'+(done.length>1?'s':'')+' sur '+n+' terminée'+(done.length>1?'s':'')+' · '+dur(spent)})),ring)));
   main.append(h('section',{class:'kpis'},
@@ -657,17 +720,82 @@ function renderPlan(main){
     if(!dt.length)col.append(h('div',{class:'none',text:'Aucune tâche ce jour.'}));
     dt.forEach(function(t){
       var body=h('div',{class:'tbody',role:'button',tabindex:'0','aria-label':'Modifier la tâche '+t.client},
-        h('div',{class:'trow'},h('span',{class:'client',text:t.client}),h('span',{class:'dur',text:dur(t.minutes)})),
+        h('div',{class:'trow'},h('span',{class:'client'},t.urgent?h('span',{class:'urg',text:'URGENT'}):null,t.client),h('span',{class:'dur',text:dur(t.minutes)})),
         t.description?h('div',{class:'desc',text:t.description}):null);
       body.addEventListener('click',function(){openTask({personId:S.sel,date:t.task_date,task:t});});
       body.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openTask({personId:S.sel,date:t.task_date,task:t});}});
-      col.append(h('div',{class:'task'+(t.done?' done':'')},
+      col.append(h('div',{class:'task'+(t.done?' done':'')+(t.urgent&&!t.done?' urgent':'')},
         h('button',{class:'check',type:'button',role:'checkbox','aria-checked':String(!!t.done),'aria-label':(t.done?'Rouvrir ':'Terminer ')+t.client,html:ICON.check,
-          onclick:function(){act(function(){return S.sb.from('tasks').update({done:!t.done}).eq('id',t.id);});}}),body));
+          onclick:function(){act(function(){return S.sb.from('tasks').update({done:!t.done}).eq('id',t.id);});}}),body,
+        t.done?null:h('button',{class:'rep',type:'button',title:'Reporter cette tâche','aria-label':'Reporter la tâche '+t.client,html:ICON.rep,onclick:function(){openReport([t]);}})));
     });
     days.append(col);
   })(i);}
   main.append(days);
+}
+
+/* ---------- filtres chef / collaborateur ---------- */
+function planChefs(list){
+  var ids=new Set();
+  S.dossiers.forEach(function(d){if(d.chef_id)ids.add(d.chef_id);});
+  list.forEach(function(p){if(p.role==='chef')ids.add(p.id);});
+  return Array.from(ids).map(function(id){return S.people.get(id);}).filter(Boolean).sort(function(a,b){return pname(a).localeCompare(pname(b),'fr');});
+}
+function inChefScope(p,cid){
+  if(p.id===cid)return true;
+  var x=p,guard=0;
+  while(x&&x.manager_id&&guard++<6){if(x.manager_id===cid)return true;x=S.people.get(x.manager_id);}
+  return S.dossiers.some(function(d){return d.chef_id===cid&&d.collab_id===p.id;});
+}
+function filterByPeople(list){
+  return list.filter(function(d){return (!S.fChef||d.chef_id===S.fChef)&&(!S.fCollab||d.collab_id===S.fCollab);});
+}
+function peopleFilterNode(){
+  var chefs=new Map(),cols=new Map();
+  S.dossiers.forEach(function(d){
+    if(d.chef_id&&S.people.has(d.chef_id))chefs.set(d.chef_id,pname(S.people.get(d.chef_id)));
+    if(d.collab_id&&S.people.has(d.collab_id))cols.set(d.collab_id,pname(S.people.get(d.collab_id)));
+  });
+  if(S.fChef&&!chefs.has(S.fChef))S.fChef='';
+  if(S.fCollab&&!cols.has(S.fCollab))S.fCollab='';
+  function mk(id,label,map,key){
+    if(map.size<2)return null;
+    var e=h('select',{class:'fsel',id:id,'aria-label':label});
+    e.append(h('option',{value:'',text:label+' : tous'}));
+    Array.from(map.entries()).sort(function(a,b){return a[1].localeCompare(b[1],'fr');}).forEach(function(en){e.append(h('option',{value:en[0],text:en[1]}));});
+    e.value=S[key];e.addEventListener('change',function(){S[key]=e.value;render();});
+    return e;
+  }
+  return [mk('fc','Chef de mission',chefs,'fChef'),mk('fo','Collaborateur',cols,'fCollab'),
+    h('button',{class:'btn',type:'button',text:'Imprimer',onclick:function(){window.print();}})];
+}
+
+/* ---------- report de tâches ---------- */
+function parseD(v){var q=String(v).split('-');return new Date(+q[0],+q[1]-1,+q[2]);}
+function nextWorkday(v){var d=parseD(v);do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);return iso(d);}
+function dayLabel(v){var d=parseD(v);return ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1);}
+function openReport(list){
+  if(!list.length)return;
+  var one=list.length===1,t0=list[0];
+  async function go(fn){
+    closeModal();
+    var res=await Promise.all(list.map(function(t){return S.sb.from('tasks').update({task_date:fn(t.task_date)}).eq('id',t.id);}));
+    var bad=res.filter(function(r){return r.error;})[0];
+    if(bad){toast('Report refusé : '+bad.error.message);return;}
+    await reload();
+    toast(one?'Tâche reportée au '+dayLabel(fn(t0.task_date))+'.':list.length+' tâches reportées.');
+  }
+  var dt=h('input',{type:'date',id:'rd'});dt.value=one?t0.task_date:'';
+  var f=h('div',{class:'dlg',role:'dialog','aria-modal':'true','aria-label':'Reporter'},
+    h('h2',{text:one?'Reporter « '+t0.client+' »':'Reporter '+list.length+' tâches non terminées'}),
+    h('div',{class:'opt'},
+      h('button',{type:'button',onclick:function(){go(nextWorkday);}},'Au jour suivant',one?h('small',{text:dayLabel(nextWorkday(t0.task_date))}):h('small',{text:'chaque tâche passe au jour ouvré suivant'})),
+      h('button',{type:'button',onclick:function(){go(function(v){var d=parseD(v);d.setDate(d.getDate()+7);return iso(d);});}},'Même jour, semaine suivante',one?h('small',{text:dayLabel(iso(addDays(parseD(t0.task_date),7)))}):h('small',{text:'chaque tâche garde son jour, une semaine plus tard'}))),
+    one?h('label',{for:'rd'},'Ou choisir une date',dt,h('button',{class:'btn',type:'button',text:'Reporter à cette date',onclick:function(){if(dt.value)go(function(){return dt.value;});}})):null,
+    h('div',{class:'dact'},h('span'),h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Annuler',onclick:closeModal}))));
+  var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)closeModal();}},f);
+  $('#modal').replaceChildren(ov);
+  document.addEventListener('keydown',escClose);
 }
 
 /* ---------- dossiers ---------- */
@@ -720,14 +848,14 @@ async function setTva(d,status){
   toast(status==='prete'?'TVA marquée prête : le responsable est prévenu.':status==='validee'?'TVA validée : le collaborateur est prévenu.':'TVA remise à « encore ».');
 }
 function yn(d,t,key,label){
-  var on=!!t[key],lock=!canManage()&&t.status==='validee';
+  var on=!!t[key],lock=!canManage()&&t.status==='validee'&&!d.collab_can_validate;
   return h('button',{class:'yn '+(on?'on':'off'),type:'button',html:on?ICON.check2:ICON.dash,disabled:lock,
     title:label+' : '+(on?'fait':'pas fait')+(lock?' (TVA validée)':''),'aria-label':label+' : '+(on?'fait':'pas fait')+'. Cliquer pour changer',
     onclick:function(){var p={};p[key]=!on;setMonth(d,p);}});
 }
 
 function renderDossiers(main){
-  var all=S.dossiers,mine=canManage();
+  var all=filterByPeople(S.dossiers),mine=canManage();
   var info=all.map(function(d){var t=tvaOf(d);return {d:d,t:t};});
   var due=info.filter(function(x){return x.t.due;});
   var nPrete=due.filter(function(x){return x.t.status==='prete';}).length,
@@ -738,7 +866,7 @@ function renderDossiers(main){
 
   var ring=h('div',{class:'ring'},h('span',{text:pct+'%'}));ring.style.setProperty('--p',pct);
   main.append(h('section',{class:'band'},
-    h('div',{},h('h1',{text:'Suivi des dossiers'}),h('p',{text:'TVA de '+periodLabel()+' · '+all.length+' dossier'+(all.length>1?'s':'')}),
+    h('div',{},h('h1',{text:'Suivi des dossiers · TVA'}),h('p',{text:'TVA de '+periodLabel()+' · '+all.length+' dossier'+(all.length>1?'s':'')}),
       h('span',{class:'tag',text:ROLES[S.me.role].label+' : '+pname(S.me)})),
     h('div',{class:'status'},h('div',{},h('b',{text:!due.length?'Aucune TVA ce mois':(nPrete?nPrete+' à valider':(pct===100?'Mois bouclé':'Mois en cours'))}),
       h('span',{text:nVal+' validée'+(nVal>1?'s':'')+' sur '+due.length+' due'+(due.length>1?'s':'')})),ring)));
@@ -770,7 +898,7 @@ function renderDossiers(main){
       h('button',{class:'btn icon',type:'button','aria-label':'Mois suivant',html:ICON.next,onclick:function(){shiftPeriod(1);}}),
       h('button',{class:'btn',type:'button',text:'Ce mois-ci',onclick:function(){S.period=iso(new Date()).slice(0,7);reloadDossiers();}})),
     h('div',{class:'tool2'},search,h('button',{class:'btn primary',type:'button',html:ICON.plus+' Nouveau dossier',onclick:function(){openDossier(null);}})),
-    h('div',{class:'tool2'},chips),host);
+    h('div',{class:'tool2'},chips,peopleFilterNode()),host);
 
   function draw(){
     var q=S.dq.trim().toLowerCase();
@@ -808,7 +936,7 @@ function dossierRow(d,t){
   var mine=canManage(),th=thread(d.id,'dossier'),last=th.length?th[th.length-1]:null,unr=isUnread(d.id,'dossier');
   var cell=function(label,node,cls){return h('div',{class:'c'+(cls?' '+cls:''),'data-l':label},node);};
   var sit=h('button',{class:'pill '+(t.situation==='termine'?'ok':'warn'),type:'button',text:t.situation==='termine'?'Terminé':'En cours',
-    disabled:!mine&&t.status==='validee',title:'Cliquer pour changer (propre à ce mois)',onclick:function(){setMonth(d,{situation:t.situation==='termine'?'en_cours':'termine'});}});
+    disabled:!mine&&t.status==='validee'&&!d.collab_can_validate,title:'Cliquer pour changer (propre à ce mois)',onclick:function(){setMonth(d,{situation:t.situation==='termine'?'en_cours':'termine'});}});
   var bq=h('button',{class:'pill '+(d.bank_connected?'ok':'bad'),type:'button',title:'Cliquer pour changer',
     onclick:function(){patchDossier(d,{bank_connected:!d.bank_connected});}},h('i'),d.bank_connected?'Connectée':'Déconnectée');
 
@@ -817,10 +945,10 @@ function dossierRow(d,t){
   if(!t.due){
     tv.append(h('span',{class:'pill idle',text:'Non due ce mois',title:'Fréquence : '+(d.fq==='T'?'trimestrielle':'annuelle')}));
   }else if(t.status==='encore'){
-    tv.append(h('span',{class:'pill warn',text:'Encore'}),h('button',{class:'mini go',type:'button',text:'Marquer prête',onclick:function(){setTva(d,'prete');}}));
+    tv.append(h('span',{class:'pill warn',text:'Encore'}),h('button',{class:'mini go',type:'button',text:'Marquer prête',onclick:function(){setTva(d,'prete');}}),(mine||d.collab_can_validate)?h('button',{class:'mini',type:'button',text:'Valider',onclick:function(){setTva(d,'validee');}}):null);
   }else if(t.status==='prete'){
     tv.append(h('span',{class:'pill info pulse',title:who},h('i'),'Prête · '+fshort(t.row.prepared_at)));
-    if(mine)tv.append(h('button',{class:'mini go',type:'button',text:'Valider',onclick:function(){setTva(d,'validee');}}),
+    if(mine||d.collab_can_validate)tv.append(h('button',{class:'mini go',type:'button',text:'Valider',onclick:function(){setTva(d,'validee');}}),
                       h('button',{class:'mini',type:'button',text:'Renvoyer',onclick:function(){setTva(d,'encore');}}));
     else tv.append(h('button',{class:'mini',type:'button',text:'Annuler',onclick:function(){setTva(d,'encore');}}));
   }else{
@@ -846,8 +974,6 @@ function dossierRow(d,t){
       h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce dossier','aria-label':'Discussion, '+th.length+' message'+(th.length>1?'s':'')+(unr?', nouveau':''),onclick:function(){openChat(d,'dossier');}},
         h('span',{html:ICON.chat}),th.length?String(th.length):null),
       h('button',{class:'ibtn',type:'button',title:'Modifier','aria-label':'Modifier le dossier '+d.name,html:ICON.edit,onclick:function(){openDossier(d);}})));
-  if(last)row.append(h('div',{class:'rcom'},h('b',{text:pini(last.author_id)+' : '}),last.body.length>150?last.body.slice(0,150)+'…':last.body));
-  else if(d.comment)row.append(h('div',{class:'rcom',text:d.comment}));
   return row;
 }
 
@@ -915,7 +1041,7 @@ function openDossier(cur){
   var coOpts=[['','— Aucun —']].concat(people.map(function(p){return [p.id,pname(p)];}));
   var co=sel('dco',coOpts,d.collab_id,locked);
     function chk(id,label,v){var i=h('input',{type:'checkbox',id:id});i.checked=!!v;return [i,h('label',{class:'chk',for:id},i,label)];}
-  var cK=chk('ck','Banque connectée',d.bank_connected);
+  var cK=chk('ck','Banque connectée',d.bank_connected),cV=chk('cv','Le collaborateur peut valider la TVA de ce dossier',d.collab_can_validate);
   var com=h('textarea',{id:'dm',maxlength:'1000',placeholder:'Remarque sur le dossier'});com.value=d.comment||'';
   var ferr=h('div',{class:'ferr',role:'alert'}),armed=false;
   var del=cur&&(mine||cur.created_by===S.me.id)?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){
@@ -931,7 +1057,7 @@ function openDossier(cur){
     h('div',{class:'g2'},h('label',{for:'da'},'Activité',act),h('label',{for:'df'},'Forme',form,dl)),
     h('div',{class:'g2'},h('label',{for:'dc'},'Date de clôture',clo),h('label',{for:'dfq'},'Fréquence TVA (FQ)',fq)),
     mine?h('div',{class:'g2'},h('label',{for:'dep'},'EP (chef de mission)',ep),h('label',{for:'dco'},'Collaborateur',co)):h('p',{class:'note',text:'Ce dossier est rattaché à votre portefeuille. Les cases Fournisseurs, Client et Banque se cochent chaque mois dans le tableau.'}),
-    h('div',{class:'g2'},cK[1]),
+    h('div',{class:'g2'},cK[1],mine?cV[1]:null),
     h('label',{for:'dm'},'Remarque fixe du dossier',com),ferr,
     h('div',{class:'dact'},del,h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Annuler',onclick:closeModal}),h('button',{class:'btn primary',type:'submit',text:'Enregistrer'}))));
   f.addEventListener('submit',function(e){
@@ -941,6 +1067,7 @@ function openDossier(cur){
     if(mine&&!ep.value&&!co.value){ferr.textContent='Choisissez au moins un chef de mission ou un collaborateur.';return;}
     var row={activity:act.value.trim()||null,form:form.value.trim()||null,closing_date:clo.value||null,fq:fq.value,bank_connected:cK[0].checked,comment:com.value.trim()||null};
     row.name=n;if(mine){row.chef_id=ep.value||null;row.collab_id=co.value||null;}else if(!cur){row.collab_id=S.me.id;row.chef_id=S.me.manager_id||null;}
+    if(mine)row.collab_can_validate=cV[0].checked;
     closeModal();
     (cur?S.sb.from('dossiers').update(row).eq('id',cur.id):S.sb.from('dossiers').insert(row)).then(function(r){
       if(r.error)toast('Enregistrement refusé : '+r.error.message);else toast(cur?'Dossier mis à jour.':'Dossier ajouté.');
@@ -954,14 +1081,14 @@ function openDossier(cur){
 }
 
 /* ---------- bilans ---------- */
-var ITEMS=[['liasse','Liasse fiscale'],['is','IS'],['das','DAS 2'],['jur','Fiche juridique'],['f2777','2777']];
+var ITEMS=[['liasse','Liasse fiscale',true],['is','IS',true],['das','DAS 2',false],['jur','Fiche juridique',false],['f2777','2777',false]];
 var KINDS={bilan:'Bilan',situation:'Situation',tup:'TUP'};
+var ETAT={a_faire:['idle','À faire'],en_cours:['warn','En cours'],prete:['info','Prêt'],termine:['ok','Terminé']};
 function cap(t){return t.charAt(0).toUpperCase()+t.slice(1);}
 function objYear(b){return +String(b.closing_date).slice(0,4)+((b.objectif_month&&b.objectif_month<+String(b.closing_date).slice(5,7))?1:0);}
 function isLate(b){
   if(b.etat==='termine'||!b.objectif_month)return false;
-  var end=new Date(objYear(b),b.objectif_month,1);
-  return new Date()>=end;
+  return new Date()>=new Date(objYear(b),b.objectif_month,1);
 }
 function rdvNode(b){
   if(b.rdv_status==='fait')return h('span',{class:'txt g',text:'Déjà fait'});
@@ -976,12 +1103,24 @@ async function patchBilan(b,patch){
   if(r.error){toast('Modification refusée : '+r.error.message);return;}
   await reloadDossiers();
 }
-function cycleItem(b,k){
-  var st=b[k+'_status'],p={};
-  if(st==='a_faire'){p[k+'_status']='fait';p[k+'_date']=iso(new Date());}
-  else if(st==='fait'){p[k+'_status']='nc';p[k+'_date']=null;}
-  else{p[k+'_status']='a_faire';p[k+'_date']=null;}
+function cycleItem(b,k,valid){
+  var st=b[k+'_status'],p={},next,sup=canManage();
+  if(valid)next=st==='a_faire'?'prete':st==='prete'?(sup?'fait':'nc'):st==='fait'?'nc':'a_faire';
+  else next=st==='a_faire'?'fait':st==='fait'?'nc':'a_faire';
+  p[k+'_status']=next;p[k+'_date']=next==='fait'?iso(new Date()):null;
   patchBilan(b,p);
+}
+function etatCell(b){
+  var sup=canManage(),e=b.etat,box=h('div',{class:'ctva'});
+  box.append(h('span',{class:'pill '+ETAT[e][0]+(e==='prete'?' pulse':'')},e==='prete'?h('i'):null,ETAT[e][1]));
+  function btn(t,go,patch){return h('button',{class:'mini'+(go?' go':''),type:'button',text:t,onclick:function(){patchBilan(b,patch);}});}
+  if(e==='a_faire')box.append(btn('Démarrer',false,{etat:'en_cours'}));
+  else if(e==='en_cours')box.append(btn('Marquer prêt',true,{etat:'prete'}));
+  else if(e==='prete'){
+    if(sup)box.append(btn('Valider',true,{etat:'termine'}),btn('Renvoyer',false,{etat:'en_cours'}));
+    else box.append(btn('Annuler',false,{etat:'en_cours'}));
+  }else if(sup)box.append(btn('Rouvrir',false,{etat:'en_cours'}));
+  return box;
 }
 function closingFor(d,year){
   var m=d.closing_date?+String(d.closing_date).slice(5,7):12,dd=d.closing_date?+String(d.closing_date).slice(8,10):31;
@@ -1000,29 +1139,30 @@ async function genBilans(){
   await reloadDossiers();toast(rows.length+' bilan'+(rows.length>1?'s':'')+' ajouté'+(rows.length>1?'s':'')+' pour '+S.exo+'.');
 }
 function renderBilans(main){
-  var byD=new Map(S.dossiers.map(function(d){return [d.id,d];}));
+  var vis=filterByPeople(S.dossiers),byD=new Map(vis.map(function(d){return [d.id,d];}));
   var all=S.bilans.filter(function(b){return byD.has(b.dossier_id);}).sort(function(a,b){return String(a.closing_date).localeCompare(String(b.closing_date))||byD.get(a.dossier_id).name.localeCompare(byD.get(b.dossier_id).name,'fr');});
-  var nT=all.filter(function(b){return b.etat==='termine';}).length,nE=all.length-nT,
+  var nT=all.filter(function(b){return b.etat==='termine';}).length,
+      nP=all.filter(function(b){return b.etat==='prete';}).length,
       nL=all.filter(isLate).length,
       nR=all.filter(function(b){return b.etat==='termine'&&(b.rdv_status==='a_definir'||b.rdv_status==='pas_communique');}).length,
-      pct=all.length?Math.round(nT/all.length*100):0;
+      pct=all.length?Math.round(nT/all.length*100):0,mine=canManage();
   var ring=h('div',{class:'ring'},h('span',{text:pct+'%'}));ring.style.setProperty('--p',pct);
   main.append(h('section',{class:'band'},
     h('div',{},h('h1',{text:'Bilans · période fiscale'}),h('p',{text:'Exercices clôturés en '+S.exo+' · '+all.length+' dossier'+(all.length>1?'s':'')}),
       h('span',{class:'tag',text:ROLES[S.me.role].label+' : '+pname(S.me)})),
-    h('div',{class:'status'},h('div',{},h('b',{text:!all.length?'Aucun bilan':(nL?nL+' en retard':(pct===100?'Tout est terminé':'En cours'))}),
+    h('div',{class:'status'},h('div',{},h('b',{text:!all.length?'Aucun bilan':(nP?nP+' à valider':(nL?nL+' en retard':(pct===100?'Tout est terminé':'En cours')))}),
       h('span',{text:nT+' terminé'+(nT>1?'s':'')+' sur '+all.length})),ring)));
   main.append(h('section',{class:'kpis'},
     h('div',{class:'kpi'},h('small',{text:'Bilans'}),h('b',{text:String(all.length)}),h('span',{text:'exercices '+S.exo})),
     h('div',{class:'kpi'},h('small',{text:'Terminés'}),h('b',{text:String(nT)}),h('span',{class:'bar'},h('i',{style:'width:'+pct+'%'}))),
-    h('div',{class:'kpi'},h('small',{text:'En cours'}),h('b',{text:String(nE)}),h('span',{text:'à sortir'})),
+    h('div',{class:'kpi'},h('small',{text:'Prêts à valider'}),h('b',{text:String(nP)}),h('span',{text:mine?'à valider par vous':'en attente de validation'})),
     h('div',{class:'kpi'},h('small',{text:'Objectif dépassé'}),h('b',{text:String(nL)}),h('span',{text:nL?'à relancer':'aucun retard'})),
     h('div',{class:'kpi'},h('small',{text:'RDV à fixer'}),h('b',{text:String(nR)}),h('span',{text:'projets terminés'}))));
 
   var host=h('div',{class:'twrap'});
   var search=h('input',{type:'search',id:'bq','aria-label':'Rechercher un bilan',placeholder:'Rechercher un dossier, un collaborateur…',autocomplete:'off'});
   search.value=S.bq;search.addEventListener('input',function(){S.bq=search.value;draw();});
-  var FIL=[['tous','Tous'],['cours','En cours'],['termine','Terminés'],['retard','En retard'],['rdv','RDV à fixer']];
+  var FIL=[['tous','Tous'],['cours','À faire / en cours'],['prete','Prêts à valider'],['termine','Terminés'],['retard','En retard'],['rdv','RDV à fixer']];
   var chips=h('div',{class:'fchips',role:'group','aria-label':'Filtrer'});
   function paint(){chips.replaceChildren();FIL.forEach(function(f){chips.append(h('button',{type:'button','aria-pressed':String(S.bfilter===f[0]),text:f[1],onclick:function(){S.bfilter=f[0];paint();draw();}}));});}
   paint();
@@ -1034,12 +1174,13 @@ function renderBilans(main){
     h('div',{class:'tool2'},search,
       h('button',{class:'btn',type:'button',text:'Générer les bilans manquants',onclick:genBilans}),
       h('button',{class:'btn primary',type:'button',html:ICON.plus+' Nouveau bilan',onclick:function(){openBilan(null);}})),
-    h('div',{class:'tool2'},chips),host);
+    h('div',{class:'tool2'},chips,peopleFilterNode()),host);
 
   function draw(){
     var q=S.bq.trim().toLowerCase();
     var rows=all.filter(function(b){
-      if(S.bfilter==='cours'&&b.etat==='termine')return false;
+      if(S.bfilter==='cours'&&!(b.etat==='a_faire'||b.etat==='en_cours'))return false;
+      if(S.bfilter==='prete'&&b.etat!=='prete')return false;
       if(S.bfilter==='termine'&&b.etat!=='termine')return false;
       if(S.bfilter==='retard'&&!isLate(b))return false;
       if(S.bfilter==='rdv'&&!(b.etat==='termine'&&(b.rdv_status==='a_definir'||b.rdv_status==='pas_communique')))return false;
@@ -1050,12 +1191,12 @@ function renderBilans(main){
     host.replaceChildren();
     if(!all.length){
       host.append(h('div',{class:'panel empty'},h('h2',{text:'Aucun bilan pour '+S.exo}),
-        h('p',{class:'sub',text:S.dossiers.length?'Cliquez sur « Générer les bilans manquants » pour créer un bilan par dossier, avec la date de clôture de chacun.':'Ajoutez d’abord vos dossiers dans l’onglet Dossiers.'})));
+        h('p',{class:'sub',text:S.dossiers.length?'Cliquez sur « Générer les bilans manquants » pour créer un bilan par dossier, avec la date de clôture de chacun.':'Ajoutez d’abord vos dossiers dans l’onglet TVA.'})));
       return;
     }
     if(!rows.length){host.append(h('div',{class:'empty',text:'Aucun bilan ne correspond.'}));return;}
     var tbl=h('div',{class:'tbl bil'});
-    tbl.append(h('div',{class:'thead','aria-hidden':'true'},['Dossier','Clôture','Régime','Collab','Objectif','État','Avancement','Sortie projet','État du projet','RDV projet','Liasse','IS','DAS','Fiche jur.','2777',''].map(function(t){return h('span',{text:t});})));
+    tbl.append(h('div',{class:'thead','aria-hidden':'true'},['Dossier','Clôture','Régime','Collab','Objectif','Type','État du projet','Sortie projet','RDV projet','Liasse','IS','DAS','Fiche jur.','2777',''].map(function(t){return h('span',{text:t});})));
     rows.forEach(function(b){tbl.append(bilanRow(b,byD.get(b.dossier_id)));});
     host.append(tbl);
     if(S.focusId){var el=host.querySelector('[data-id="'+S.focusId+'"]');S.focusId=null;if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});}
@@ -1064,46 +1205,34 @@ function renderBilans(main){
 }
 function bilanRow(b,d){
   var cell=function(label,node){return h('div',{class:'c','data-l':label},node);};
-  var cm=+String(b.closing_date).slice(5,7),late=isLate(b),done=b.etat==='termine';
-  var th=thread(d.id,'bilan'),last=th.length?th[th.length-1]:null,unr=isUnread(d.id,'bilan');
-  var etat=h('button',{class:'pill '+(done?'ok':'warn'),type:'button',text:done?'Terminé':'En cours',title:'Cliquer pour changer',
-    onclick:function(){patchBilan(b,done?{etat:'en_cours',progress:90}:{etat:'termine'});}});
-  var prog=h('div',{class:'prog'},h('b',{text:b.progress+' %'}),h('span',{class:'bar'},h('i',{style:'width:'+b.progress+'%'})));
-  var kind=KINDS[b.kind]||'Bilan';
-  var proj=done?h('span',{class:'pill ok'},h('span',{html:ICON.check2}),'Projet '+kind+' terminé'):
-    h('span',{class:'pill '+(late?'bad':'warn'),text:b.progress?'Avancement '+b.progress+' %':'Pas commencé'});
-  var row=h('article',{class:'drow','data-id':d.id},
-    h('div',{class:'c cname'},h('b',{text:d.name}),h('small',{text:[d.activity,KINDS[b.kind]!=='Bilan'?KINDS[b.kind]:'' ].filter(Boolean).join(' · ')||'—'})),
+  var cm=+String(b.closing_date).slice(5,7),late=isLate(b),sup=canManage();
+  var row=h('article',{class:'drow'+(sup&&(b.etat==='prete'||b.liasse_status==='prete'||b.is_status==='prete')?' hot':''),'data-id':d.id},
+    h('div',{class:'c cname'},h('b',{text:d.name}),h('small',{text:d.activity||'—'})),
     cell('Clôture',h('span',{class:'mo m'+cm,text:fd(b.closing_date)})),
     cell('Régime',h('span',{class:'ini',text:b.regime})),
     cell('Collab',h('span',{class:'ini',title:pfull(d.collab_id),text:pini(d.collab_id)||'—'})),
     cell('Objectif',h('span',{class:'txt'+(late?' r':''),text:b.objectif_month?cap(MONTHS[b.objectif_month-1]):'—',title:late?'Objectif dépassé':''})),
-    cell('État',etat),
-    cell('Avancement',prog),
+    cell('Type',h('span',{class:'pill idle',text:KINDS[b.kind]||'Bilan'})),
+    h('div',{class:'c ctva','data-l':'État du projet'},etatCell(b).childNodes.length?Array.from(etatCell(b).childNodes):null),
     cell('Sortie projet',b.sortie_date?fd(b.sortie_date):'—'),
-    cell('État du projet',proj),
     cell('RDV projet',rdvNode(b)));
   ITEMS.forEach(function(it){
-    var k=it[0],st=b[k+'_status'];
-    row.append(cell(it[1],h('button',{class:'itb '+st,type:'button',
-      text:st==='fait'?(b[k+'_date']?fshort(b[k+'_date']):'Fait'):(st==='nc'?'NC':'À faire'),
-      title:it[1]+' : '+(st==='fait'?'réalisé le '+fd(b[k+'_date']):st==='nc'?'non concerné':'à faire')+'. Cliquer pour changer',
-      'aria-label':it[1]+' : '+(st==='fait'?'fait':st==='nc'?'non concerné':'à faire')+'. Cliquer pour changer',
-      onclick:function(){cycleItem(b,k);}})));
+    var k=it[0],st=b[k+'_status'],valid=it[2],lock=!sup&&st==='fait'&&valid;
+    row.append(cell(it[1],h('button',{class:'itb '+st,type:'button',disabled:lock,
+      text:st==='fait'?(b[k+'_date']?fshort(b[k+'_date']):'Fait'):(st==='nc'?'NC':(st==='prete'?'Prêt':'À faire')),
+      title:it[1]+' : '+(st==='fait'?'validé le '+fd(b[k+'_date']):st==='nc'?'non concerné':st==='prete'?'prêt, en attente de validation':'à faire')+(lock?'':'. Cliquer pour changer'),
+      'aria-label':it[1]+' : '+(st==='fait'?'fait':st==='nc'?'non concerné':st==='prete'?'prêt':'à faire'),
+      onclick:function(){cycleItem(b,k,valid);}})));
   });
   row.append(h('div',{class:'c cact'},
-    last?mavNode(last.author_id,unr?'unread':''):null,
-    h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce bilan','aria-label':'Discussion bilan, '+th.length+' message'+(th.length>1?'s':''),onclick:function(){openChat(d,'bilan');}},
-      h('span',{html:ICON.chat}),th.length?String(th.length):null),
     h('button',{class:'ibtn',type:'button',title:'Modifier','aria-label':'Modifier le bilan '+d.name,html:ICON.edit,onclick:function(){openBilan(b);}})));
-  if(last)row.append(h('div',{class:'rcom'},h('b',{text:pini(last.author_id)+' : '}),last.body.length>150?last.body.slice(0,150)+'…':last.body));
   return row;
 }
 function openBilan(cur){
-  var mine=canManage();
-  var b=cur||{dossier_id:'',closing_date:'',regime:'IS',kind:'bilan',objectif_month:null,etat:'en_cours',progress:0,sortie_date:null,rdv_status:'a_definir',rdv_date:null};
+  var sup=canManage();
+  var b=cur||{dossier_id:'',closing_date:'',regime:'IS',kind:'bilan',objectif_month:null,etat:'a_faire',sortie_date:null,rdv_status:'a_definir',rdv_date:null};
   ITEMS.forEach(function(it){if(!cur){b[it[0]+'_status']='a_faire';b[it[0]+'_date']=null;}});
-  function sel(id,opts,val){var e=h('select',{id:id});opts.forEach(function(o){e.append(h('option',{value:o[0],text:o[1]}));});e.value=val==null?'':val;return e;}
+  function sel(id,opts,val){var e=h('select',{id:id});opts.forEach(function(o){var op=h('option',{value:o[0],text:o[1]});if(o[2])op.disabled=true;e.append(op);});e.value=val==null?'':val;return e;}
   var used=new Set(S.bilans.map(function(x){return x.dossier_id;}));
   var dsel=sel('bd',(cur?S.dossiers:S.dossiers.filter(function(d){return !used.has(d.id);})).map(function(d){return [d.id,d.name];}),b.dossier_id);
   if(cur)dsel.disabled=true;
@@ -1112,18 +1241,21 @@ function openBilan(cur){
   var reg=sel('br',[['IS','IS'],['IR','IR']],b.regime);
   var kind=sel('bk',[['bilan','Bilan'],['situation','Situation'],['tup','TUP']],b.kind);
   var obj=sel('bo',[['','—']].concat(MONTHS.map(function(m,i){return [String(i+1),cap(m)];})),b.objectif_month?String(b.objectif_month):'');
-  var etat=sel('be',[['en_cours','En cours'],['termine','Terminé']],b.etat);
-  var pr=h('input',{type:'number',id:'bp',min:'0',max:'100',step:'5',inputmode:'numeric'});pr.value=b.progress;
+  var etat=sel('be',[['a_faire','À faire'],['en_cours','En cours'],['prete','Prêt à valider'],['termine','Terminé',!sup&&b.etat!=='termine']],b.etat);
   var so=h('input',{type:'date',id:'bs'});so.value=b.sortie_date||'';
   var rs=sel('brs',[['a_definir','À définir'],['pas_communique','Pas encore communiqué'],['planifie','Planifié'],['fait','Déjà fait']],b.rdv_status);
   var rd=h('input',{type:'date',id:'brd'});rd.value=b.rdv_date||'';
   var items=ITEMS.map(function(it){
-    var k=it[0],st=sel('i_'+k,[['a_faire','À faire'],['fait','Fait'],['nc','Non concerné']],b[k+'_status']),dt=h('input',{type:'date',id:'d_'+k});dt.value=b[k+'_date']||'';
+    var k=it[0],valid=it[2],opts=[['a_faire','À faire']];
+    if(valid)opts.push(['prete','Prêt à valider']);
+    opts.push(['fait','Fait'+(valid?' (validé)':''),valid&&!sup&&b[k+'_status']!=='fait']);
+    opts.push(['nc','Non concerné']);
+    var st=sel('i_'+k,opts,b[k+'_status']),dt=h('input',{type:'date',id:'d_'+k});dt.value=b[k+'_date']||'';
     st.addEventListener('change',function(){if(st.value==='fait'&&!dt.value)dt.value=iso(new Date());if(st.value!=='fait')dt.value='';});
     return {k:k,st:st,dt:dt,node:h('div',{class:'irow'},h('span',{text:it[1]}),st,dt)};
   });
   var ferr=h('div',{class:'ferr',role:'alert'}),armed=false;
-  var del=cur&&mine?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){
+  var del=cur&&sup?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){
     if(!armed){armed=true;del.textContent='Confirmer la suppression';return;}
     closeModal();
     S.sb.from('bilans').delete().eq('id',cur.id).then(function(r){if(r.error)toast('Suppression refusée : '+r.error.message);else{toast('Bilan supprimé.');reloadDossiers();}});
@@ -1132,10 +1264,10 @@ function openBilan(cur){
     h('h2',{text:cur?'Bilan : '+(S.dossiers.filter(function(d){return d.id===b.dossier_id;})[0]||{name:''}).name:'Nouveau bilan'}),
     h('label',{for:'bd'},'Dossier',dsel),
     h('div',{class:'g2'},h('label',{for:'bc'},'Date de clôture',clo),h('label',{for:'br'},'Régime',reg)),
-    h('div',{class:'g2'},h('label',{for:'bk'},'Type de projet',kind),h('label',{for:'bo'},'Objectif : mois de sortie du projet',obj)),
-    h('div',{class:'g2'},h('label',{for:'be'},'État',etat),h('label',{for:'bp'},'Avancement (%)',pr)),
-    h('div',{class:'g2'},h('label',{for:'bs'},'Date de sortie du projet',so),h('label',{for:'brs'},'RDV projet',rs)),
-    h('label',{for:'brd'},'Date du RDV projet',rd),
+    h('div',{class:'g2'},h('label',{for:'bk'},'Type',kind),h('label',{for:'bo'},'Objectif : mois de sortie du projet',obj)),
+    h('div',{class:'g2'},h('label',{for:'be'},'État du projet',etat),h('label',{for:'bs'},'Date de sortie du projet',so)),
+    h('div',{class:'g2'},h('label',{for:'brs'},'RDV projet',rs),h('label',{for:'brd'},'Date du RDV projet',rd)),
+    sup?null:h('p',{class:'note',text:'La validation (Terminé, Liasse fait, IS fait) est faite par le responsable du dossier. Mettez « Prêt à valider » : il sera prévenu.'}),
     h('div',{class:'stack'},items.map(function(x){return x.node;})),
     ferr,
     h('div',{class:'dact'},del,h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Annuler',onclick:closeModal}),h('button',{class:'btn primary',type:'submit',text:'Enregistrer'}))));
@@ -1143,8 +1275,7 @@ function openBilan(cur){
     e.preventDefault();
     if(!dsel.value){ferr.textContent='Choisissez un dossier (tous les dossiers ont déjà un bilan pour cet exercice).';return;}
     if(!clo.value){ferr.textContent='Indiquez la date de clôture.';clo.focus();return;}
-    var p=+pr.value;if(!(p>=0&&p<=100)){ferr.textContent='L’avancement doit être entre 0 et 100.';return;}
-    var row={regime:reg.value,kind:kind.value,objectif_month:obj.value?+obj.value:null,etat:etat.value,progress:Math.round(p),
+    var row={regime:reg.value,kind:kind.value,objectif_month:obj.value?+obj.value:null,etat:etat.value,
       sortie_date:so.value||null,rdv_status:rs.value,rdv_date:rd.value||null};
     items.forEach(function(x){row[x.k+'_status']=x.st.value;row[x.k+'_date']=x.st.value==='fait'?(x.dt.value||null):null;});
     if(!cur){row.dossier_id=dsel.value;row.closing_date=clo.value;}
@@ -1157,6 +1288,156 @@ function openBilan(cur){
   var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)closeModal();}},f);
   $('#modal').replaceChildren(ov);
   document.addEventListener('keydown',escClose);
+}
+
+/* ---------- assistant : répond à partir des données ---------- */
+var STOP=new Set(('tva bilan bilans de du des la le les l d dossier dossiers etat est il elle ils wach wash ou et ca c quel quelle quels quelles situation projet sur pour svp stp moi donne dis statut status en a au aux mois ce cet cette deja fait liasse is das juridique rdv exercice cloture prete pretes pret encore mazal pas non oui y ya il faut reste que qui quoi comment combien un une mon ma mes ton ta tes son sa ses fiche j ai as ont sont suis es sommes etes vers dans par avec sans sous entre chez janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre dernier prochain 2777 liste lister tous toutes tout toute valide validee valider retard retards wajd wajda wajed wajdin mzal mazalin kayn kayna chno chkoun fin dec janv fev avr juil sept oct nov wach3la 3la dyal dial').split(' '));
+function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i];}for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function findDossiers(q){
+  var toks=norm(q).split(' ').filter(function(t){return t&&!STOP.has(t)&&!/^20\d\d$/.test(t);});
+  if(!toks.length)return [];
+  var scored=[];
+  S.dossiers.forEach(function(d){
+    var nm=norm(d.name),words=nm.split(' '),flat=nm.replace(/ /g,''),score=0;
+    toks.forEach(function(t){
+      if(flat.indexOf(t)>=0||words.some(function(w){return w.indexOf(t)===0;}))score+=3;
+      else if(t.length>=4&&(words.concat([flat]).some(function(w){return lev(t,w)<=(t.length>=6?2:1);})))score+=2;
+    });
+    if(score>0)scored.push({d:d,score:score+(nm===toks.join(' ')?5:0)});
+  });
+  scored.sort(function(a,b){return b.score-a.score;});
+  if(!scored.length)return [];
+  var top=scored[0].score;
+  return scored.filter(function(x){return x.score>=top;}).slice(0,4).map(function(x){return x.d;});
+}
+function periodFrom(q){
+  var n=norm(q),now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;
+  var ym=/\b(20\d\d)\b/.exec(n);if(ym)y=+ym[1];
+  var names=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+  var found=false;
+  names.forEach(function(x,i){if(new RegExp('\\b'+x+'\\b').test(n)){m=i+1;found=true;
+    if(!ym&&m>now.getMonth()+1+6)y--;}});
+  if(!found){
+    if(/dernier|precedent/.test(n)){m--;if(m<1){m=12;y--;}}
+    else if(/prochain/.test(n)){m++;if(m>12){m=1;y++;}}
+  }
+  return y+'-'+pad(m);
+}
+function periodTxt(per){return MONTHS[+per.slice(5)-1]+' '+per.slice(0,4);}
+function ln(label,nodes){return h('div',{class:'ln'},h('b',{text:label}),nodes);}
+function pill(cls,t){return h('span',{class:'pill '+cls,text:t});}
+async function answerTva(d,per){
+  var r=await S.sb.from('tva').select('*').eq('dossier_id',d.id).eq('period',per).limit(1);
+  var row=r.data&&r.data[0],m=+per.slice(5),due=!!row||d.fq==='M'||(d.fq==='T'&&m%3===0)||(d.fq==='A'&&m===(d.closing_date?+String(d.closing_date).slice(5,7):12));
+  var box=[h('hr'),h('div',{class:'ln'},h('b',{text:'TVA'}),h('span',{text:periodTxt(per)}))];
+  if(!due){box.push(ln('',[pill('idle','Non due ce mois'),h('span',{text:'Fréquence '+(d.fq==='T'?'trimestrielle':'annuelle')+'.'})]));return box;}
+  var st=row?row.status:'encore';
+  if(st==='validee')box.push(ln('Statut',[pill('ok','Validée'),h('span',{text:'le '+fd(row.validated_at)+' par '+pfull(row.validated_by)+'.'})]));
+  else if(st==='prete')box.push(ln('Statut',[pill('info','Prête'),h('span',{text:'depuis le '+fd(row.prepared_at)+', préparée par '+pfull(row.prepared_by)+'. En attente de validation par '+pfull(d.chef_id)+'.'})]));
+  else box.push(ln('Statut',[pill('warn','Pas encore prête')]));
+  if(st!=='validee'){
+    var f=row?row:{};
+    box.push(ln('Avancé',[pill(f.frs_done?'ok':'warn','FRS '+(f.frs_done?'fait':'pas fait')),pill(f.client_done?'ok':'warn','Client '+(f.client_done?'fait':'pas fait')),pill(f.bank_done?'ok':'warn','Banque '+(f.bank_done?'fait':'pas fait'))]));
+  }
+  box.push(ln('Banque',[pill(d.bank_connected?'ok':'bad',d.bank_connected?'Connectée':'Déconnectée')]));
+  return box;
+}
+async function answerBilan(d){
+  var r=await S.sb.from('bilans').select('*').eq('dossier_id',d.id).order('closing_date',{ascending:false}).limit(1);
+  var b=r.data&&r.data[0];
+  var box=[h('hr')];
+  if(!b){box.push(ln('Bilan',[pill('idle','Aucun bilan créé'),h('span',{text:'Ajoutez-le dans l’onglet Bilans.'})]));return box;}
+  var done=b.etat==='termine',late=isLate(b),kind=KINDS[b.kind]||'Bilan';
+  box.push(h('div',{class:'ln'},h('b',{text:kind}),h('span',{text:'Clôture du '+fd(b.closing_date)+' · '+b.regime})));
+  box.push(ln('Statut',done?[pill('ok','Terminé'),h('span',{text:b.sortie_date?'Projet sorti le '+fd(b.sortie_date)+'.':''})]:
+    b.etat==='prete'?[pill('info','Prêt'),h('span',{text:'En attente de validation par '+pfull(d.chef_id)+'.'})]:
+    [pill(late?'bad':'warn',b.etat==='en_cours'?'En cours, pas encore prêt':'Pas encore commencé'),h('span',{text:b.objectif_month?'Objectif : '+cap(MONTHS[b.objectif_month-1])+(late?' (dépassé).':'.'):''})]));
+  var rd=b.rdv_status==='fait'?'Déjà fait':(b.rdv_status==='planifie'&&b.rdv_date?'planifié le '+fd(b.rdv_date):(b.rdv_status==='pas_communique'?'pas encore communiqué':'à définir'));
+  box.push(ln('RDV projet',[h('span',{text:cap(rd)+'.'})]));
+  var fait=[],reste=[],nc=[],pret=[];
+  ITEMS.forEach(function(it){var st=b[it[0]+'_status'];(st==='fait'?fait:st==='nc'?nc:st==='prete'?pret:reste).push(it[1]);});
+  box.push(ln('Fiscal',[reste.length?pill('warn','Reste : '+reste.join(', ')):pill('ok','Rien à préparer'),pret.length?pill('info','Prêt, à valider : '+pret.join(', ')):null,fait.length?h('span',{text:'Fait : '+fait.join(', ')+'.'}):null,nc.length?h('span',{text:'Non concerné : '+nc.join(', ')+'.'}):null]));
+  return box;
+}
+async function respond(q){
+  var n=norm(q),wantT=/\btva\b/.test(n),wantB=/bilan|liasse|\bdas\b|2777|juridique|rdv|projet|exercice|cloture|\bis\b/.test(n);
+  var per=periodFrom(q),ds=findDossiers(q);
+  if(!ds.length){
+    // listes globales sur le mois demandé
+    var t=await S.sb.from('tva').select('dossier_id,status').eq('period',per).limit(5000);
+    var tm=new Map((t.data||[]).map(function(x){return [x.dossier_id,x.status];}));
+    function dueD(d){var m=+per.slice(5);return tm.has(d.id)||d.fq==='M'||(d.fq==='T'&&m%3===0)||(d.fq==='A'&&m===(d.closing_date?+String(d.closing_date).slice(5,7):12));}
+    var nm=function(l){return l.slice(0,25).map(function(d){return d.name;}).join(', ')+(l.length>25?' … (+'+(l.length-25)+')':'');};
+    if(wantT||(!wantB&&/prete|pret|encore|valide|mazal|wajd/.test(n))){
+      var due=S.dossiers.filter(dueD),stOf=function(d){return tm.get(d.id)||'encore';};
+      var P=due.filter(function(d){return stOf(d)==='prete';}),E=due.filter(function(d){return stOf(d)==='encore';}),V=due.filter(function(d){return stOf(d)==='validee';});
+      return [h('h3',{text:'TVA · '+periodTxt(per)}),
+        ln('Prêtes',[pill('info',P.length+' à valider'),h('span',{text:P.length?nm(P):'Aucune.'})]),
+        ln('Encore',[pill('warn',E.length+' pas prêtes'),h('span',{text:E.length?nm(E):'Aucune.'})]),
+        ln('Validées',[pill('ok',V.length+''),h('span',{text:V.length?nm(V):'Aucune.'})])];
+    }
+    if(wantB||/retard/.test(n)){
+      var br=await S.sb.from('bilans').select('*').gte('closing_date',S.exo+'-01-01').lte('closing_date',S.exo+'-12-31').limit(5000);
+      var bl=(br.data||[]).filter(function(b){return S.dossiers.some(function(d){return d.id===b.dossier_id;});});
+      var nmOf=function(b){var d=S.dossiers.filter(function(x){return x.id===b.dossier_id;})[0];return d?d.name:'?';};
+      var T=bl.filter(function(b){return b.etat==='termine';}),C=bl.filter(function(b){return b.etat!=='termine'&&!isLate(b);}),L=bl.filter(isLate);
+      var j=function(a){return a.length?a.slice(0,25).map(nmOf).join(', ')+(a.length>25?' …':''):'Aucun.';};
+      return [h('h3',{text:'Bilans · exercice '+S.exo}),
+        ln('Terminés',[pill('ok',T.length+''),h('span',{text:j(T)})]),
+        ln('En cours',[pill('warn',C.length+''),h('span',{text:j(C)})]),
+        ln('En retard',[pill('bad',L.length+''),h('span',{text:j(L)})])];
+    }
+    return [h('h3',{text:'Je n’ai pas trouvé ce dossier'}),h('div',{class:'ln',text:'Écrivez le nom du dossier, par exemple « TVA de FIRMUS » ou « bilan MNH ». Vous pouvez aussi demander « quelles TVA sont prêtes ? » ou « bilans en retard ».'})];
+  }
+  var out=[];
+  for(var i=0;i<ds.length;i++){
+    var d=ds[i],box=[h('h3',{text:d.name+(d.activity?' · '+d.activity:'')}),h('div',{class:'ln'},h('b',{text:'Équipe'}),h('span',{text:'Collab : '+pfull(d.collab_id)+' · EP : '+pfull(d.chef_id)}))];
+    if(wantT||!wantB)box=box.concat(await answerTva(d,per));
+    if(wantB||!wantT)box=box.concat(await answerBilan(d));
+    out.push(h('div',{class:'ab'},box));
+  }
+  return {multi:out};
+}
+function openAsk(){
+  S.bell=false;renderTop();
+  var list=h('div',{class:'ansl',role:'log','aria-live':'polite'});
+  var inp=h('input',{type:'text',id:'aq',maxlength:'200',autocomplete:'off',placeholder:'Ex. TVA de MNH, bilan FIRMUS, TVA prêtes…','aria-label':'Votre question'});
+  var go=h('button',{class:'btn primary',type:'submit',text:'Demander'});
+  function draw(){
+    list.replaceChildren();
+    if(!S.ask.length)list.append(h('div',{class:'ab'},h('h3',{text:'Posez votre question'}),h('div',{class:'ln',text:'Je réponds à partir des données du suivi : TVA prête ou non, bilan terminé ou non, ce qu’il reste à faire.'})));
+    S.ask.forEach(function(x){
+      list.append(h('div',{class:'qb',text:x.q}));
+      (x.a.multi||[{nodes:x.a}]).forEach(function(m){
+        if(m.nodes)list.append(h('div',{class:'ab'},m.nodes));else list.append(m);
+      });
+    });
+    list.scrollTop=list.scrollHeight;
+  }
+  async function ask(q){
+    q=q.trim();if(!q)return;
+    go.disabled=true;
+    var a;
+    try{a=await respond(q);}catch(e){a=[h('h3',{text:'Réponse impossible'}),h('div',{class:'ln',text:'Vérifiez votre connexion puis réessayez.'})];}
+    S.ask.push({q:q,a:a});if(S.ask.length>12)S.ask.shift();
+    go.disabled=false;inp.value='';draw();inp.focus();
+  }
+  var ex=h('div',{class:'ex'});
+  ['TVA prêtes','TVA encore à faire','Bilans en retard'].forEach(function(t){ex.append(h('button',{type:'button',text:t,onclick:function(){ask(t);}}));});
+  var f=h('form',{class:'dlg wide askbox',role:'dialog','aria-modal':'true','aria-label':'Demander l’état d’un dossier'},
+    h('div',{class:'dact'},h('h2',{text:'Demander l’état d’un dossier'}),h('button',{class:'btn',type:'button',text:'Fermer',onclick:closeModal})),
+    list,ex,h('div',{class:'sendrow'},inp,go));
+  f.addEventListener('submit',function(e){e.preventDefault();ask(inp.value);});
+  var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)closeModal();}},f);
+  $('#modal').replaceChildren(ov);
+  document.addEventListener('keydown',escClose);
+  draw();inp.focus();
 }
 
 /* ---------- task dialog ---------- */
@@ -1182,6 +1463,8 @@ function openTask(o){
     quick.append(b);
   });
   minI.addEventListener('input',function(){quick.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false');});});
+  var urgI=h('input',{type:'checkbox',id:'tu'});urgI.checked=!!(cur&&cur.urgent);
+  var canUrg=S.me.role!=='collab';
   var ferr=h('div',{class:'ferr',role:'alert'});
   var form=h('form',{class:'dlg',role:'dialog','aria-modal':'true','aria-label':cur?'Modifier la tâche':'Nouvelle tâche'},
     h('h2',{text:cur?'Modifier la tâche':'Nouvelle tâche'}),
@@ -1189,7 +1472,8 @@ function openTask(o){
     h('label',{for:'td'},'Jour',dateSel),
     h('label',{for:'tc'},'Client',client,dl),
     h('label',{for:'tt'},'Description',desc),
-    h('label',{for:'tm'},'Durée (minutes)',minI),quick,ferr,
+    h('label',{for:'tm'},'Durée (minutes)',minI),quick,
+    canUrg?h('label',{class:'chk',for:'tu'},urgI,'Urgent : la personne concernée reçoit une alerte'):null,ferr,
     h('div',{class:'dact'},
       cur?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){closeModal();act(function(){return S.sb.from('tasks').delete().eq('id',cur.id);});}}):null,
       h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Annuler',onclick:closeModal}),h('button',{class:'btn primary',type:'submit',text:'Enregistrer'}))));
@@ -1199,6 +1483,7 @@ function openTask(o){
     if(!c){ferr.textContent='Indiquez le client.';client.focus();return;}
     if(!(m>=5&&m<=600)){ferr.textContent='La durée doit être entre 5 et 600 minutes.';minI.focus();return;}
     var row={person_id:people.length>1?personSel.value:o.personId,task_date:dateSel.value,client:c,description:desc.value.trim(),minutes:m};
+    if(canUrg)row.urgent=urgI.checked;
     closeModal();
     act(function(){return cur?S.sb.from('tasks').update(row).eq('id',cur.id):S.sb.from('tasks').insert(row);});
   });
