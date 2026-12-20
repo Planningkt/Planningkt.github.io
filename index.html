@@ -235,6 +235,7 @@ button.pill:hover{filter:brightness(.96)}
 .tool2 select.fsel{width:auto;max-width:230px;border-radius:99px;padding:6px 14px;min-height:36px;font-size:13px;font-weight:600;background:var(--surface)}
 .itb.prete{background:var(--info-bg);color:var(--info-fg)}
 .k-tache_urgente .nico{background:var(--bad-bg);color:var(--bad-fg)}
+.k-dossier_nouveau .nico{background:var(--ok-bg);color:var(--ok-fg)}
 .k-bilan_pret .nico{background:var(--info-bg);color:var(--info-fg)}
 .k-bilan_valide .nico{background:var(--ok-bg);color:var(--ok-fg)}
 .k-bilan_revoir .nico{background:var(--warn-bg);color:var(--warn-fg)}
@@ -280,8 +281,8 @@ button.pill:hover{filter:brightness(.96)}
 .irow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
 .irow>span{font-weight:600;font-size:13px;grid-column:1/-1;margin-bottom:-4px;color:var(--muted)}
 @media (min-width:1100px),print{
-  .tbl.bil{min-width:1560px}
-  .tbl.bil .thead,.tbl.bil .drow{grid-template-columns:minmax(190px,1.4fr) 92px 56px 60px 92px 80px 228px 96px 132px repeat(5,72px) 56px}
+  .tbl.bil{min-width:1604px}
+  .tbl.bil .thead,.tbl.bil .drow{grid-template-columns:minmax(190px,1.4fr) 92px 56px 60px 92px 80px 228px 96px 132px repeat(5,72px) 100px}
   .tbl.bil .cname{position:sticky;left:0;z-index:2;background:var(--surface);padding-right:8px}
   .tbl.bil .thead span:first-child{position:sticky;left:0;z-index:2;background:var(--band1);padding:6px 0;margin:-6px 0}
 }
@@ -610,6 +611,7 @@ function notifIcon(k){
   if(k==='tva_revoir'||k==='bilan_revoir')return ICON.dash;
   if(k==='message')return ICON.chat;
   if(k==='tache_urgente')return ICON.rep;
+  if(k==='dossier_nouveau')return ICON.plus;
   return ICON.bell;
 }
 async function openNotif(x){
@@ -625,6 +627,7 @@ async function openNotif(x){
     S.view='bilans';if(x.ref_date)S.exo=+x.ref_date.slice(0,4);S.bfilter='tous';S.bq='';S.focusId=x.dossier_id;
     await reloadDossiers();return;
   }
+  if(x.kind==='dossier_nouveau'){S.view='dossiers';S.dfilter='tous';S.dq='';S.fChef='';S.fCollab='';S.focusId=x.dossier_id;await reloadDossiers();return;}
   var m=/\((\d{4}-\d{2})\)\s*$/.exec(x.message);
   if(m&&x.kind!=='message')S.period=m[1];
   S.view=(x.kind==='message'&&x.topic==='bilan')?'bilans':'dossiers';S.dfilter='tous';S.dq='';S.focusId=x.dossier_id;
@@ -1224,7 +1227,11 @@ function bilanRow(b,d){
       'aria-label':it[1]+' : '+(st==='fait'?'fait':st==='nc'?'non concerné':st==='prete'?'prêt':'à faire'),
       onclick:function(){cycleItem(b,k,valid);}})));
   });
+  var th=thread(d.id,'bilan'),last=th.length?th[th.length-1]:null,unr=isUnread(d.id,'bilan');
   row.append(h('div',{class:'c cact'},
+    last?mavNode(last.author_id,unr?'unread':''):null,
+    h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce bilan','aria-label':'Discussion bilan, '+th.length+' message'+(th.length>1?'s':'')+(unr?', nouveau':''),onclick:function(){openChat(d,'bilan');}},
+      h('span',{html:ICON.chat}),th.length?String(th.length):null),
     h('button',{class:'ibtn',type:'button',title:'Modifier','aria-label':'Modifier le bilan '+d.name,html:ICON.edit,onclick:function(){openBilan(b);}})));
   return row;
 }
