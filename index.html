@@ -228,6 +228,29 @@ button.pill:hover{filter:brightness(.96)}
   .rcom{grid-column:1/-1;padding:0 0 2px 2px;flex:initial}
 }
 .stack{display:grid;gap:12px}
+.mo{display:inline-block;border-radius:7px;padding:3px 9px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.mo.m1,.mo.m5,.mo.m9{background:var(--ok-bg);color:var(--ok-fg)}
+.mo.m2,.mo.m6,.mo.m10{background:var(--warn-bg);color:var(--warn-fg)}
+.mo.m3,.mo.m7,.mo.m11{background:var(--info-bg);color:var(--info-fg)}
+.mo.m4,.mo.m8,.mo.m12{background:var(--bad-bg);color:var(--bad-fg)}
+.prog{display:grid;gap:3px;width:100%;min-width:70px}
+.prog b{font:700 12px var(--f-head);font-variant-numeric:tabular-nums}
+.prog .bar{height:6px}
+.txt{font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+.txt.g{color:var(--ok-fg)}.txt.r{color:var(--bad-fg)}
+.itb{border:0;border-radius:8px;min-height:30px;min-width:56px;padding:3px 8px;font:700 11.5px var(--f-body);cursor:pointer}
+.itb.a_faire{background:var(--warn-bg);color:var(--warn-fg)}
+.itb.fait{background:var(--ok-bg);color:var(--ok-fg)}
+.itb.nc{background:var(--idle-bg);color:var(--idle-fg)}
+.irow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
+.irow>span{font-weight:600;font-size:13px;grid-column:1/-1;margin-bottom:-4px;color:var(--muted)}
+@media (min-width:1100px){
+  .tbl.bil{min-width:1720px}
+  .tbl.bil .thead,.tbl.bil .drow{grid-template-columns:minmax(190px,1.4fr) 92px 56px 60px 92px 92px 110px 88px 210px 132px repeat(5,66px) 112px}
+  .tbl.bil .cname{position:sticky;left:0;z-index:2;background:var(--surface);padding-right:8px}
+  .tbl.bil .thead span:first-child{position:sticky;left:0;z-index:2;background:var(--band1);padding:6px 0;margin:-6px 0}
+}
+
 .mav{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 10.5px var(--f-head);flex:none}
 .mav.unread{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);animation:pulse2 1.8s ease-in-out infinite}
 @keyframes pulse2{0%,100%{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}50%{box-shadow:0 0 0 2px var(--surface),0 0 0 7px transparent}}
@@ -306,7 +329,7 @@ var ICON={
 var S={
   sb:null,session:null,booted:false,loading:false,loadedFor:null,recovery:false,err:'',
   me:null,people:new Map(),tasks:[],weekStart:mondayOf(new Date()),sel:null,view:'plan',chain:Promise.resolve(),
-  dossiers:[],msgs:[],reads:new Map(),chat:null,chatDraw:null,tvaMap:new Map(),period:iso(new Date()).slice(0,7),dq:'',dfilter:'tous',notifs:[],bell:false,ring:false,poll:null,focusId:null
+  dossiers:[],bilans:[],exo:new Date().getFullYear(),bq:'',bfilter:'tous',msgs:[],reads:new Map(),chat:null,chatDraw:null,tvaMap:new Map(),period:iso(new Date()).slice(0,7),dq:'',dfilter:'tous',notifs:[],bell:false,ring:false,poll:null,focusId:null
 };
 
 /* ---------- helpers ---------- */
@@ -374,20 +397,24 @@ async function loadDossiers(){
   var t=await S.sb.from('tva').select('*').eq('period',S.period).limit(5000);
   if(t.error)throw t.error;
   S.tvaMap=new Map(t.data.map(function(x){return [x.dossier_id,x];}));
+  var b=await S.sb.from('bilans').select('*').gte('closing_date',S.exo+'-01-01').lte('closing_date',S.exo+'-12-31').limit(5000);
+  if(b.error)throw b.error;
+  S.bilans=b.data;
   await loadMessages();
 }
 async function loadMessages(){
-  var m=await S.sb.from('messages').select('id,dossier_id,author_id,body,created_at').order('created_at',{ascending:true}).limit(5000);
+  var m=await S.sb.from('messages').select('id,dossier_id,author_id,body,topic,created_at').order('created_at',{ascending:true}).limit(5000);
   if(m.error)throw m.error;
   S.msgs=m.data;
-  var r=await S.sb.from('message_reads').select('dossier_id,seen_at').limit(5000);
+  var r=await S.sb.from('message_reads').select('dossier_id,topic,seen_at').limit(5000);
   if(r.error)throw r.error;
-  S.reads=new Map(r.data.map(function(x){return [x.dossier_id,x.seen_at];}));
+  S.reads=new Map(r.data.map(function(x){return [x.dossier_id+'|'+x.topic,x.seen_at];}));
 }
-function thread(did){return S.msgs.filter(function(m){return m.dossier_id===did;});}
-function isUnread(did){
-  var th=thread(did);if(!th.length)return false;
-  var last=th[th.length-1],seen=S.reads.get(did);
+function thread(did,topic){topic=topic||'dossier';return S.msgs.filter(function(m){return m.dossier_id===did&&(m.topic||'dossier')===topic;});}
+function isUnread(did,topic){
+  topic=topic||'dossier';
+  var th=thread(did,topic);if(!th.length)return false;
+  var last=th[th.length-1],seen=S.reads.get(did+'|'+topic);
   return last.author_id!==S.me.id&&(!seen||new Date(last.created_at)>new Date(seen));
 }
 function hue(id){var x=0,t=String(id||'');for(var i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))%360;return x;}
@@ -399,17 +426,18 @@ function msgTime(ts){
   var d=new Date(ts),n=new Date(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
   return d.toDateString()===n.toDateString()?hm:pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+hm;
 }
-async function markSeen(did){
+async function markSeen(did,topic){
+  topic=topic||'dossier';
   var now=new Date().toISOString();
-  S.reads.set(did,now);
-  await S.sb.from('message_reads').upsert({user_id:S.me.id,dossier_id:did,seen_at:now},{onConflict:'user_id,dossier_id'});
-  await S.sb.from('notifications').update({read_at:now}).eq('dossier_id',did).eq('kind','message').is('read_at',null);
+  S.reads.set(did+'|'+topic,now);
+  await S.sb.from('message_reads').upsert({user_id:S.me.id,dossier_id:did,topic:topic,seen_at:now},{onConflict:'user_id,dossier_id,topic'});
+  await S.sb.from('notifications').update({read_at:now}).eq('dossier_id',did).eq('kind','message').eq('topic',topic).is('read_at',null);
   try{await loadNotifs();}catch(e){}
   renderTop();
 }
 function unreadCount(){return S.notifs.filter(function(n){return !n.read_at;}).length;}
 async function loadNotifs(){
-  var r=await S.sb.from('notifications').select('id,dossier_id,kind,message,created_at,read_at').order('created_at',{ascending:false}).limit(40);
+  var r=await S.sb.from('notifications').select('id,dossier_id,kind,message,topic,created_at,read_at').order('created_at',{ascending:false}).limit(40);
   if(r.error)throw r.error;
   var old=new Set(S.notifs.map(function(n){return n.id;})),fresh=r.data.filter(function(n){return !n.read_at&&!old.has(n.id);});
   S.notifs=r.data;
@@ -475,6 +503,7 @@ function render(){
     h('p',{class:'sub',text:'Votre compte existe, mais votre profil n’est pas encore prêt. Contactez le directeur.'})));return;}
   if(S.view==='admin'&&S.me.role==='directeur'){renderAdmin(main);return;}
   if(S.view==='dossiers'){renderDossiers(main);return;}
+  if(S.view==='bilans'){renderBilans(main);return;}
   S.view='plan';
   renderPlan(main);
 }
@@ -486,7 +515,8 @@ function renderTop(){
     if(!S.loading){
       tools.append(h('div',{class:'nav',role:'group','aria-label':'Pages'},
         h('button',{type:'button','aria-pressed':String(S.view==='plan'),text:'Planning',onclick:function(){S.view='plan';S.bell=false;render();}}),
-        h('button',{type:'button','aria-pressed':String(S.view==='dossiers'),text:'Dossiers',onclick:function(){S.view='dossiers';S.bell=false;render();}})));
+        h('button',{type:'button','aria-pressed':String(S.view==='dossiers'),text:'Dossiers',onclick:function(){S.view='dossiers';S.bell=false;render();}}),
+        h('button',{type:'button','aria-pressed':String(S.view==='bilans'),text:'Bilans',onclick:function(){S.view='bilans';S.bell=false;render();}})));
     }
     if(S.view==='plan'&&!S.loading){
       tools.append(
@@ -543,9 +573,9 @@ async function openNotif(x){
   if(!x.read_at)await S.sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',x.id);
   var m=/\((\d{4}-\d{2})\)\s*$/.exec(x.message);
   if(m&&x.kind!=='message')S.period=m[1];
-  S.view='dossiers';S.dfilter='tous';S.dq='';S.focusId=x.dossier_id;
+  S.view=(x.kind==='message'&&x.topic==='bilan')?'bilans':'dossiers';S.dfilter='tous';S.dq='';S.focusId=x.dossier_id;
   await reloadDossiers();
-  if(x.kind==='message'){var dd=S.dossiers.filter(function(z){return z.id===x.dossier_id;})[0];if(dd)openChat(dd);}
+  if(x.kind==='message'){var dd=S.dossiers.filter(function(z){return z.id===x.dossier_id;})[0];if(dd)openChat(dd,x.topic||'dossier');}
 }
 function shiftWeek(n){S.weekStart=addDays(S.weekStart,n);reload();}
 
@@ -775,7 +805,7 @@ function renderDossiers(main){
 }
 
 function dossierRow(d,t){
-  var mine=canManage(),th=thread(d.id),last=th.length?th[th.length-1]:null,unr=isUnread(d.id);
+  var mine=canManage(),th=thread(d.id,'dossier'),last=th.length?th[th.length-1]:null,unr=isUnread(d.id,'dossier');
   var cell=function(label,node,cls){return h('div',{class:'c'+(cls?' '+cls:''),'data-l':label},node);};
   var sit=h('button',{class:'pill '+(t.situation==='termine'?'ok':'warn'),type:'button',text:t.situation==='termine'?'Terminé':'En cours',
     disabled:!mine&&t.status==='validee',title:'Cliquer pour changer (propre à ce mois)',onclick:function(){setMonth(d,{situation:t.situation==='termine'?'en_cours':'termine'});}});
@@ -813,7 +843,7 @@ function dossierRow(d,t){
     tv,
     h('div',{class:'c cact'},
       last?mavNode(last.author_id,unr?'unread':''):null,
-      h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce dossier','aria-label':'Discussion, '+th.length+' message'+(th.length>1?'s':'')+(unr?', nouveau':''),onclick:function(){openChat(d);}},
+      h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce dossier','aria-label':'Discussion, '+th.length+' message'+(th.length>1?'s':'')+(unr?', nouveau':''),onclick:function(){openChat(d,'dossier');}},
         h('span',{html:ICON.chat}),th.length?String(th.length):null),
       h('button',{class:'ibtn',type:'button',title:'Modifier','aria-label':'Modifier le dossier '+d.name,html:ICON.edit,onclick:function(){openDossier(d);}})));
   if(last)row.append(h('div',{class:'rcom'},h('b',{text:pini(last.author_id)+' : '}),last.body.length>150?last.body.slice(0,150)+'…':last.body));
@@ -821,14 +851,15 @@ function dossierRow(d,t){
   return row;
 }
 
-function openChat(d){
+function openChat(d,topic){
+  topic=topic||'dossier';
   S.chat=d.id;
   var list=h('div',{class:'thread',role:'log','aria-live':'polite'});
   var ta=h('textarea',{id:'cm',maxlength:'1000',placeholder:'Écrire un message…','aria-label':'Message'});
   var send=h('button',{class:'btn primary',type:'submit',text:'Envoyer'});
   var ferr=h('div',{class:'ferr',role:'alert'});
   function draw(){
-    var th=thread(d.id),atEnd=list.scrollTop+list.clientHeight>=list.scrollHeight-40||!list.childNodes.length;
+    var th=thread(d.id,topic),atEnd=list.scrollTop+list.clientHeight>=list.scrollHeight-40||!list.childNodes.length;
     list.replaceChildren();
     if(!th.length)list.append(h('div',{class:'empty',text:'Aucun message. Écrivez le premier : le chef de mission et le collaborateur de ce dossier seront prévenus.'}));
     th.forEach(function(m){
@@ -840,18 +871,18 @@ function openChat(d){
   }
   S.chatDraw=draw;
   var form=h('form',{class:'dlg wide',role:'dialog','aria-modal':'true','aria-label':'Discussion '+d.name},
-    h('div',{class:'dact'},h('h2',{text:'Discussion · '+d.name}),h('button',{class:'btn',type:'button',text:'Fermer',onclick:closeModal})),
+    h('div',{class:'dact'},h('h2',{text:'Discussion'+(topic==='bilan'?' bilan':'')+' · '+d.name}),h('button',{class:'btn',type:'button',text:'Fermer',onclick:closeModal})),
     list,ferr,h('div',{class:'sendrow'},ta,send));
   form.addEventListener('submit',async function(e){
     e.preventDefault();
     var body=ta.value.trim();if(!body)return;
     send.disabled=true;ferr.textContent='';
-    var r=await S.sb.from('messages').insert({dossier_id:d.id,author_id:S.me.id,body:body});
+    var r=await S.sb.from('messages').insert({dossier_id:d.id,author_id:S.me.id,body:body,topic:topic});
     send.disabled=false;
     if(r.error){ferr.textContent='Message non envoyé : '+r.error.message;return;}
     ta.value='';
     try{await loadMessages();}catch(x){}
-    draw();ta.focus();markSeen(d.id);
+    draw();ta.focus();markSeen(d.id,topic);
   });
   ta.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia&&matchMedia('(pointer:fine)').matches){e.preventDefault();form.requestSubmit();}
@@ -860,7 +891,7 @@ function openChat(d){
   $('#modal').replaceChildren(ov);
   document.addEventListener('keydown',escClose);
   draw();ta.focus();
-  markSeen(d.id);
+  markSeen(d.id,topic);
 }
 
 function openDossier(cur){
@@ -920,6 +951,212 @@ function openDossier(cur){
   $('#modal').replaceChildren(ov);
   document.addEventListener('keydown',escClose);
   (cur?com:name).focus();
+}
+
+/* ---------- bilans ---------- */
+var ITEMS=[['liasse','Liasse fiscale'],['is','IS'],['das','DAS 2'],['jur','Fiche juridique'],['f2777','2777']];
+var KINDS={bilan:'Bilan',situation:'Situation',tup:'TUP'};
+function cap(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+function objYear(b){return +String(b.closing_date).slice(0,4)+((b.objectif_month&&b.objectif_month<+String(b.closing_date).slice(5,7))?1:0);}
+function isLate(b){
+  if(b.etat==='termine'||!b.objectif_month)return false;
+  var end=new Date(objYear(b),b.objectif_month,1);
+  return new Date()>=end;
+}
+function rdvNode(b){
+  if(b.rdv_status==='fait')return h('span',{class:'txt g',text:'Déjà fait'});
+  if(b.rdv_status==='planifie'&&b.rdv_date){
+    var past=new Date(b.rdv_date+'T23:59:59')<new Date();
+    return h('span',{class:'txt '+(past?'r':'g'),text:fd(b.rdv_date),title:past?'Date dépassée':'Rendez-vous planifié'});
+  }
+  return h('span',{class:'txt r',text:b.rdv_status==='pas_communique'?'Pas encore communiqué':'À définir'});
+}
+async function patchBilan(b,patch){
+  var r=await S.sb.from('bilans').update(patch).eq('id',b.id);
+  if(r.error){toast('Modification refusée : '+r.error.message);return;}
+  await reloadDossiers();
+}
+function cycleItem(b,k){
+  var st=b[k+'_status'],p={};
+  if(st==='a_faire'){p[k+'_status']='fait';p[k+'_date']=iso(new Date());}
+  else if(st==='fait'){p[k+'_status']='nc';p[k+'_date']=null;}
+  else{p[k+'_status']='a_faire';p[k+'_date']=null;}
+  patchBilan(b,p);
+}
+function closingFor(d,year){
+  var m=d.closing_date?+String(d.closing_date).slice(5,7):12,dd=d.closing_date?+String(d.closing_date).slice(8,10):31;
+  var t=new Date(year,m-1,dd);if(t.getMonth()!==m-1)t=new Date(year,m,0);
+  return iso(t);
+}
+async function genBilans(){
+  var have=new Set(S.bilans.map(function(b){return b.dossier_id;}));
+  var rows=S.dossiers.filter(function(d){return !have.has(d.id);}).map(function(d){
+    var c=closingFor(d,S.exo),cm=+c.slice(5,7);
+    return {dossier_id:d.id,closing_date:c,objectif_month:((cm+2)%12)+1};
+  });
+  if(!rows.length){toast('Tous vos dossiers ont déjà un bilan pour '+S.exo+'.');return;}
+  var r=await S.sb.from('bilans').insert(rows);
+  if(r.error){toast('Création impossible : '+r.error.message);return;}
+  await reloadDossiers();toast(rows.length+' bilan'+(rows.length>1?'s':'')+' ajouté'+(rows.length>1?'s':'')+' pour '+S.exo+'.');
+}
+function renderBilans(main){
+  var byD=new Map(S.dossiers.map(function(d){return [d.id,d];}));
+  var all=S.bilans.filter(function(b){return byD.has(b.dossier_id);}).sort(function(a,b){return String(a.closing_date).localeCompare(String(b.closing_date))||byD.get(a.dossier_id).name.localeCompare(byD.get(b.dossier_id).name,'fr');});
+  var nT=all.filter(function(b){return b.etat==='termine';}).length,nE=all.length-nT,
+      nL=all.filter(isLate).length,
+      nR=all.filter(function(b){return b.etat==='termine'&&(b.rdv_status==='a_definir'||b.rdv_status==='pas_communique');}).length,
+      pct=all.length?Math.round(nT/all.length*100):0;
+  var ring=h('div',{class:'ring'},h('span',{text:pct+'%'}));ring.style.setProperty('--p',pct);
+  main.append(h('section',{class:'band'},
+    h('div',{},h('h1',{text:'Bilans · période fiscale'}),h('p',{text:'Exercices clôturés en '+S.exo+' · '+all.length+' dossier'+(all.length>1?'s':'')}),
+      h('span',{class:'tag',text:ROLES[S.me.role].label+' : '+pname(S.me)})),
+    h('div',{class:'status'},h('div',{},h('b',{text:!all.length?'Aucun bilan':(nL?nL+' en retard':(pct===100?'Tout est terminé':'En cours'))}),
+      h('span',{text:nT+' terminé'+(nT>1?'s':'')+' sur '+all.length})),ring)));
+  main.append(h('section',{class:'kpis'},
+    h('div',{class:'kpi'},h('small',{text:'Bilans'}),h('b',{text:String(all.length)}),h('span',{text:'exercices '+S.exo})),
+    h('div',{class:'kpi'},h('small',{text:'Terminés'}),h('b',{text:String(nT)}),h('span',{class:'bar'},h('i',{style:'width:'+pct+'%'}))),
+    h('div',{class:'kpi'},h('small',{text:'En cours'}),h('b',{text:String(nE)}),h('span',{text:'à sortir'})),
+    h('div',{class:'kpi'},h('small',{text:'Objectif dépassé'}),h('b',{text:String(nL)}),h('span',{text:nL?'à relancer':'aucun retard'})),
+    h('div',{class:'kpi'},h('small',{text:'RDV à fixer'}),h('b',{text:String(nR)}),h('span',{text:'projets terminés'}))));
+
+  var host=h('div',{class:'twrap'});
+  var search=h('input',{type:'search',id:'bq','aria-label':'Rechercher un bilan',placeholder:'Rechercher un dossier, un collaborateur…',autocomplete:'off'});
+  search.value=S.bq;search.addEventListener('input',function(){S.bq=search.value;draw();});
+  var FIL=[['tous','Tous'],['cours','En cours'],['termine','Terminés'],['retard','En retard'],['rdv','RDV à fixer']];
+  var chips=h('div',{class:'fchips',role:'group','aria-label':'Filtrer'});
+  function paint(){chips.replaceChildren();FIL.forEach(function(f){chips.append(h('button',{type:'button','aria-pressed':String(S.bfilter===f[0]),text:f[1],onclick:function(){S.bfilter=f[0];paint();draw();}}));});}
+  paint();
+  main.append(
+    h('div',{class:'mnav'},
+      h('button',{class:'btn icon',type:'button','aria-label':'Exercice précédent',html:ICON.prev,onclick:function(){S.exo--;reloadDossiers();}}),
+      h('strong',{text:'Exercice '+S.exo}),
+      h('button',{class:'btn icon',type:'button','aria-label':'Exercice suivant',html:ICON.next,onclick:function(){S.exo++;reloadDossiers();}})),
+    h('div',{class:'tool2'},search,
+      h('button',{class:'btn',type:'button',text:'Générer les bilans manquants',onclick:genBilans}),
+      h('button',{class:'btn primary',type:'button',html:ICON.plus+' Nouveau bilan',onclick:function(){openBilan(null);}})),
+    h('div',{class:'tool2'},chips),host);
+
+  function draw(){
+    var q=S.bq.trim().toLowerCase();
+    var rows=all.filter(function(b){
+      if(S.bfilter==='cours'&&b.etat==='termine')return false;
+      if(S.bfilter==='termine'&&b.etat!=='termine')return false;
+      if(S.bfilter==='retard'&&!isLate(b))return false;
+      if(S.bfilter==='rdv'&&!(b.etat==='termine'&&(b.rdv_status==='a_definir'||b.rdv_status==='pas_communique')))return false;
+      if(!q)return true;
+      var d=byD.get(b.dossier_id);
+      return [d.name,d.activity,pfull(d.collab_id),pfull(d.chef_id)].join(' ').toLowerCase().indexOf(q)>=0;
+    });
+    host.replaceChildren();
+    if(!all.length){
+      host.append(h('div',{class:'panel empty'},h('h2',{text:'Aucun bilan pour '+S.exo}),
+        h('p',{class:'sub',text:S.dossiers.length?'Cliquez sur « Générer les bilans manquants » pour créer un bilan par dossier, avec la date de clôture de chacun.':'Ajoutez d’abord vos dossiers dans l’onglet Dossiers.'})));
+      return;
+    }
+    if(!rows.length){host.append(h('div',{class:'empty',text:'Aucun bilan ne correspond.'}));return;}
+    var tbl=h('div',{class:'tbl bil'});
+    tbl.append(h('div',{class:'thead','aria-hidden':'true'},['Dossier','Clôture','Régime','Collab','Objectif','État','Avancement','Sortie projet','État du projet','RDV projet','Liasse','IS','DAS','Fiche jur.','2777',''].map(function(t){return h('span',{text:t});})));
+    rows.forEach(function(b){tbl.append(bilanRow(b,byD.get(b.dossier_id)));});
+    host.append(tbl);
+    if(S.focusId){var el=host.querySelector('[data-id="'+S.focusId+'"]');S.focusId=null;if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});}
+  }
+  draw();
+}
+function bilanRow(b,d){
+  var cell=function(label,node){return h('div',{class:'c','data-l':label},node);};
+  var cm=+String(b.closing_date).slice(5,7),late=isLate(b),done=b.etat==='termine';
+  var th=thread(d.id,'bilan'),last=th.length?th[th.length-1]:null,unr=isUnread(d.id,'bilan');
+  var etat=h('button',{class:'pill '+(done?'ok':'warn'),type:'button',text:done?'Terminé':'En cours',title:'Cliquer pour changer',
+    onclick:function(){patchBilan(b,done?{etat:'en_cours',progress:90}:{etat:'termine'});}});
+  var prog=h('div',{class:'prog'},h('b',{text:b.progress+' %'}),h('span',{class:'bar'},h('i',{style:'width:'+b.progress+'%'})));
+  var kind=KINDS[b.kind]||'Bilan';
+  var proj=done?h('span',{class:'pill ok'},h('span',{html:ICON.check2}),'Projet '+kind+' terminé'):
+    h('span',{class:'pill '+(late?'bad':'warn'),text:b.progress?'Avancement '+b.progress+' %':'Pas commencé'});
+  var row=h('article',{class:'drow','data-id':d.id},
+    h('div',{class:'c cname'},h('b',{text:d.name}),h('small',{text:[d.activity,KINDS[b.kind]!=='Bilan'?KINDS[b.kind]:'' ].filter(Boolean).join(' · ')||'—'})),
+    cell('Clôture',h('span',{class:'mo m'+cm,text:fd(b.closing_date)})),
+    cell('Régime',h('span',{class:'ini',text:b.regime})),
+    cell('Collab',h('span',{class:'ini',title:pfull(d.collab_id),text:pini(d.collab_id)||'—'})),
+    cell('Objectif',h('span',{class:'txt'+(late?' r':''),text:b.objectif_month?cap(MONTHS[b.objectif_month-1]):'—',title:late?'Objectif dépassé':''})),
+    cell('État',etat),
+    cell('Avancement',prog),
+    cell('Sortie projet',b.sortie_date?fd(b.sortie_date):'—'),
+    cell('État du projet',proj),
+    cell('RDV projet',rdvNode(b)));
+  ITEMS.forEach(function(it){
+    var k=it[0],st=b[k+'_status'];
+    row.append(cell(it[1],h('button',{class:'itb '+st,type:'button',
+      text:st==='fait'?(b[k+'_date']?fshort(b[k+'_date']):'Fait'):(st==='nc'?'NC':'À faire'),
+      title:it[1]+' : '+(st==='fait'?'réalisé le '+fd(b[k+'_date']):st==='nc'?'non concerné':'à faire')+'. Cliquer pour changer',
+      'aria-label':it[1]+' : '+(st==='fait'?'fait':st==='nc'?'non concerné':'à faire')+'. Cliquer pour changer',
+      onclick:function(){cycleItem(b,k);}})));
+  });
+  row.append(h('div',{class:'c cact'},
+    last?mavNode(last.author_id,unr?'unread':''):null,
+    h('button',{class:'cbtn'+(unr?' unread':''),type:'button',title:'Discussion sur ce bilan','aria-label':'Discussion bilan, '+th.length+' message'+(th.length>1?'s':''),onclick:function(){openChat(d,'bilan');}},
+      h('span',{html:ICON.chat}),th.length?String(th.length):null),
+    h('button',{class:'ibtn',type:'button',title:'Modifier','aria-label':'Modifier le bilan '+d.name,html:ICON.edit,onclick:function(){openBilan(b);}})));
+  if(last)row.append(h('div',{class:'rcom'},h('b',{text:pini(last.author_id)+' : '}),last.body.length>150?last.body.slice(0,150)+'…':last.body));
+  return row;
+}
+function openBilan(cur){
+  var mine=canManage();
+  var b=cur||{dossier_id:'',closing_date:'',regime:'IS',kind:'bilan',objectif_month:null,etat:'en_cours',progress:0,sortie_date:null,rdv_status:'a_definir',rdv_date:null};
+  ITEMS.forEach(function(it){if(!cur){b[it[0]+'_status']='a_faire';b[it[0]+'_date']=null;}});
+  function sel(id,opts,val){var e=h('select',{id:id});opts.forEach(function(o){e.append(h('option',{value:o[0],text:o[1]}));});e.value=val==null?'':val;return e;}
+  var used=new Set(S.bilans.map(function(x){return x.dossier_id;}));
+  var dsel=sel('bd',(cur?S.dossiers:S.dossiers.filter(function(d){return !used.has(d.id);})).map(function(d){return [d.id,d.name];}),b.dossier_id);
+  if(cur)dsel.disabled=true;
+  var clo=h('input',{type:'date',id:'bc'});clo.value=b.closing_date||'';
+  if(!cur){var upd=function(){var d=S.dossiers.filter(function(x){return x.id===dsel.value;})[0];if(d)clo.value=closingFor(d,S.exo);};dsel.addEventListener('change',upd);upd();}
+  var reg=sel('br',[['IS','IS'],['IR','IR']],b.regime);
+  var kind=sel('bk',[['bilan','Bilan'],['situation','Situation'],['tup','TUP']],b.kind);
+  var obj=sel('bo',[['','—']].concat(MONTHS.map(function(m,i){return [String(i+1),cap(m)];})),b.objectif_month?String(b.objectif_month):'');
+  var etat=sel('be',[['en_cours','En cours'],['termine','Terminé']],b.etat);
+  var pr=h('input',{type:'number',id:'bp',min:'0',max:'100',step:'5',inputmode:'numeric'});pr.value=b.progress;
+  var so=h('input',{type:'date',id:'bs'});so.value=b.sortie_date||'';
+  var rs=sel('brs',[['a_definir','À définir'],['pas_communique','Pas encore communiqué'],['planifie','Planifié'],['fait','Déjà fait']],b.rdv_status);
+  var rd=h('input',{type:'date',id:'brd'});rd.value=b.rdv_date||'';
+  var items=ITEMS.map(function(it){
+    var k=it[0],st=sel('i_'+k,[['a_faire','À faire'],['fait','Fait'],['nc','Non concerné']],b[k+'_status']),dt=h('input',{type:'date',id:'d_'+k});dt.value=b[k+'_date']||'';
+    st.addEventListener('change',function(){if(st.value==='fait'&&!dt.value)dt.value=iso(new Date());if(st.value!=='fait')dt.value='';});
+    return {k:k,st:st,dt:dt,node:h('div',{class:'irow'},h('span',{text:it[1]}),st,dt)};
+  });
+  var ferr=h('div',{class:'ferr',role:'alert'}),armed=false;
+  var del=cur&&mine?h('button',{class:'btn danger',type:'button',text:'Supprimer',onclick:function(){
+    if(!armed){armed=true;del.textContent='Confirmer la suppression';return;}
+    closeModal();
+    S.sb.from('bilans').delete().eq('id',cur.id).then(function(r){if(r.error)toast('Suppression refusée : '+r.error.message);else{toast('Bilan supprimé.');reloadDossiers();}});
+  }}):null;
+  var f=h('form',{class:'dlg wide',role:'dialog','aria-modal':'true','aria-label':cur?'Modifier le bilan':'Nouveau bilan'},
+    h('h2',{text:cur?'Bilan : '+(S.dossiers.filter(function(d){return d.id===b.dossier_id;})[0]||{name:''}).name:'Nouveau bilan'}),
+    h('label',{for:'bd'},'Dossier',dsel),
+    h('div',{class:'g2'},h('label',{for:'bc'},'Date de clôture',clo),h('label',{for:'br'},'Régime',reg)),
+    h('div',{class:'g2'},h('label',{for:'bk'},'Type de projet',kind),h('label',{for:'bo'},'Objectif : mois de sortie du projet',obj)),
+    h('div',{class:'g2'},h('label',{for:'be'},'État',etat),h('label',{for:'bp'},'Avancement (%)',pr)),
+    h('div',{class:'g2'},h('label',{for:'bs'},'Date de sortie du projet',so),h('label',{for:'brs'},'RDV projet',rs)),
+    h('label',{for:'brd'},'Date du RDV projet',rd),
+    h('div',{class:'stack'},items.map(function(x){return x.node;})),
+    ferr,
+    h('div',{class:'dact'},del,h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Annuler',onclick:closeModal}),h('button',{class:'btn primary',type:'submit',text:'Enregistrer'}))));
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!dsel.value){ferr.textContent='Choisissez un dossier (tous les dossiers ont déjà un bilan pour cet exercice).';return;}
+    if(!clo.value){ferr.textContent='Indiquez la date de clôture.';clo.focus();return;}
+    var p=+pr.value;if(!(p>=0&&p<=100)){ferr.textContent='L’avancement doit être entre 0 et 100.';return;}
+    var row={regime:reg.value,kind:kind.value,objectif_month:obj.value?+obj.value:null,etat:etat.value,progress:Math.round(p),
+      sortie_date:so.value||null,rdv_status:rs.value,rdv_date:rd.value||null};
+    items.forEach(function(x){row[x.k+'_status']=x.st.value;row[x.k+'_date']=x.st.value==='fait'?(x.dt.value||null):null;});
+    if(!cur){row.dossier_id=dsel.value;row.closing_date=clo.value;}
+    closeModal();
+    (cur?S.sb.from('bilans').update(row).eq('id',cur.id):S.sb.from('bilans').insert(row)).then(function(r){
+      if(r.error)toast('Enregistrement refusé : '+r.error.message);else toast(cur?'Bilan mis à jour.':'Bilan ajouté.');
+      reloadDossiers();
+    });
+  });
+  var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)closeModal();}},f);
+  $('#modal').replaceChildren(ov);
+  document.addEventListener('keydown',escClose);
 }
 
 /* ---------- task dialog ---------- */
