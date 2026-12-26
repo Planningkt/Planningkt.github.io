@@ -117,6 +117,12 @@ textarea{resize:vertical;min-height:84px}
 .rows{display:grid;gap:8px}
 .prow{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(130px,1fr) minmax(150px,1.2fr) minmax(150px,1.2fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
 .prow:first-child{border-top:0;padding-top:0}
+.prow.off{opacity:.62}
+.pact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pact .btn{min-height:34px;padding:5px 12px;font-size:13px}
+.pw{display:flex;gap:8px;align-items:center}.pw input{flex:1;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cred{border:1px dashed var(--line);border-radius:10px;padding:12px;background:var(--bg);display:grid;gap:6px;font-size:14px}
+.cred b{font-family:ui-monospace,Menlo,Consolas,monospace;user-select:all}
 .pn{display:flex;gap:9px;align-items:center;min-width:0}
 .pn small{color:var(--muted);display:block;overflow-wrap:anywhere}
 @media (max-width:760px){.prow{grid-template-columns:1fr 1fr}.pn{grid-column:1/-1}}
@@ -404,8 +410,8 @@ function rangeLabel(){
 var toastT=null;
 function toast(msg){var t=$('#toast');t.textContent=msg;clearTimeout(toastT);toastT=setTimeout(function(){t.textContent='';},4500);}
 function rank(p){return (ROLES[p.role]||ROLES.collab).rank;}
-function sortedPeople(){
-  return Array.from(S.people.values()).sort(function(a,b){return rank(a)-rank(b)||String(a.full_name).localeCompare(String(b.full_name),'fr');});
+function sortedPeople(all){
+  return Array.from(S.people.values()).filter(function(p){return all||p.active!==false||(S.me&&p.id===S.me.id);}).sort(function(a,b){return rank(a)-rank(b)||String(a.full_name).localeCompare(String(b.full_name),'fr');});
 }
 function planPeople(){
   if(S.me.role==='directeur')return sortedPeople();
@@ -417,7 +423,7 @@ function pname(p){return p.full_name||p.email||'Sans nom';}
 
 /* ---------- data ---------- */
 async function loadPeople(){
-  var r=await S.sb.from('profiles').select('id,email,full_name,role,manager_id').order('full_name');
+  var r=await S.sb.from('profiles').select('id,email,full_name,role,manager_id,active').order('full_name');
   if(r.error)throw r.error;
   S.people=new Map(r.data.map(function(p){return [p.id,p];}));
   S.me=S.people.get(S.session.user.id)||null;
@@ -643,9 +649,14 @@ function renderLogin(main){
   var btn=h('button',{class:'btn primary',type:'submit',text:'Se connecter'});
   var form=h('form',{onsubmit:async function(e){
     e.preventDefault();err.textContent='';btn.disabled=true;
-    var r=await S.sb.auth.signInWithPassword({email:email.value.trim(),password:pw.value});
+    var r;
+    try{r=await S.sb.auth.signInWithPassword({email:email.value.trim(),password:pw.value});}
+    catch(x){r={error:{message:String(x&&x.message||x),status:0}};}
     btn.disabled=false;
-    if(r.error)err.textContent='Adresse ou mot de passe incorrect.';
+    if(r.error){
+      var bad=r.error.status===400||/invalid login|credentials/i.test(r.error.message||'');
+      err.textContent=bad?'Adresse ou mot de passe incorrect.':(/banned/i.test(r.error.message||'')?'Ce compte est désactivé.':'Connexion impossible : le service n’est pas joignable. Ouvrez l’outil depuis son adresse en ligne et vérifiez votre connexion.');
+    }
   }},
     h('label',{for:'le'},'Adresse e-mail',email),h('label',{for:'lp'},'Mot de passe',pw),err,btn,
     h('button',{class:'linkbtn',type:'button',text:'Mot de passe oublié ?',onclick:async function(){
@@ -1502,7 +1513,7 @@ function openTask(o){
 
 /* ---------- administration (directeur) ---------- */
 function renderAdmin(main){
-  var list=sortedPeople(),rows=h('div',{class:'rows'});
+  var list=sortedPeople(true),rows=h('div',{class:'rows'});
   list.forEach(function(p){
     var name=h('input',{type:'text',maxlength:'60','aria-label':'Nom',value:p.full_name});
     name.addEventListener('change',function(){
@@ -1523,15 +1534,104 @@ function renderAdmin(main){
     par.value=p.manager_id||'';
     par.hidden=rank(p)===0;
     par.addEventListener('change',function(){saveProfile(p.id,{manager_id:par.value||null});});
-    rows.append(h('div',{class:'prow'},
-      h('div',{class:'pn'},h('span',{class:'av',text:initials(pname(p))}),h('span',{style:'min-width:0'},h('small',{text:p.email||''}))),
-      name,role,rank(p)===0?h('span',{class:'note',text:'Voit toute l’équipe'}):par));
+    var off=p.active===false,self=S.me&&p.id===S.me.id;
+    rows.append(h('div',{class:'prow'+(off?' off':'')},
+      h('div',{class:'pn'},h('span',{class:'av',text:initials(pname(p))}),h('span',{style:'min-width:0'},h('small',{text:(p.email||'')+(off?' · désactivé':'')}))),
+      name,role,rank(p)===0?h('span',{class:'note',text:'Voit toute l’équipe'}):par,
+      h('div',{class:'pact'},
+        h('button',{class:'btn',type:'button',text:'Changer le mot de passe',onclick:function(){openPwd(p);}}),
+        self?null:h('button',{class:'btn'+(off?'':' danger'),type:'button',text:off?'Réactiver':'Désactiver',onclick:function(){toggleActive(p);}}))));
   });
   main.append(
     h('section',{class:'panel'},h('h2',{text:'Équipe et accès'}),
       h('p',{class:'sub',text:'Choisissez le rôle de chacun et son responsable direct. Un chef de mission voit ses collaborateurs, un manager voit tout ce qui est sous lui, le directeur voit tout.'}),rows),
-    h('section',{class:'panel'},h('h2',{text:'Ajouter ou retirer une personne'}),
-      h('p',{class:'sub',text:'Les comptes se créent dans Supabase : Authentication, Users, Add user (adresse e-mail et mot de passe provisoire). La personne apparaît ici dès sa création, avec le rôle Collaborateur. Pour retirer quelqu’un, supprimez son compte au même endroit.'})));
+    addUserPanel(list));
+}
+function genPwd(){
+  var cs='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',a=new Uint32Array(10),o='';
+  crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=cs[a[i]%cs.length];
+  return o+'7';
+}
+async function callAdmin(body){
+  try{
+    var r=await S.sb.functions.invoke('admin-users',{body:body});
+    if(r.error)return {error:'Service indisponible. Réessayez dans un instant.'};
+    return r.data||{error:'Réponse vide.'};
+  }catch(e){return {error:'Service indisponible. Réessayez dans un instant.'};}
+}
+function addUserPanel(list){
+  var nm=h('input',{type:'text',id:'un',maxlength:'60',placeholder:'Prénom Nom',autocomplete:'off'});
+  var em=h('input',{type:'email',id:'ue',placeholder:'prenom@cabinet.fr',autocomplete:'off'});
+  var ro=h('select',{id:'ur'});['collab','chef','manager','directeur'].forEach(function(r){ro.append(h('option',{value:r,text:ROLES[r].label}));});
+  var pa=h('select',{id:'up'});
+  var pw=h('input',{type:'text',id:'uw',autocomplete:'off',value:genPwd()});
+  var gen=h('button',{class:'btn',type:'button',text:'Générer',onclick:function(){pw.value=genPwd();}});
+  var ferr=h('div',{class:'ferr',role:'alert'}),res=h('div');
+  function fillPar(){
+    pa.replaceChildren(h('option',{value:'',text:'— Personne —'}));
+    var rk=ROLES[ro.value].rank;
+    list.filter(function(q){return rank(q)<rk&&q.active!==false;}).forEach(function(q){pa.append(h('option',{value:q.id,text:pname(q)+' ('+ROLES[q.role].label+')'}));});
+    pa.disabled=rk===0;
+  }
+  ro.addEventListener('change',fillPar);fillPar();
+  var btn=h('button',{class:'btn primary',type:'submit',text:'Créer le compte'});
+  var f=h('form',{class:'stack',novalidate:true},
+    h('div',{class:'g2'},h('label',{for:'un'},'Nom',nm),h('label',{for:'ue'},'Adresse e-mail',em)),
+    h('div',{class:'g2'},h('label',{for:'ur'},'Rôle',ro),h('label',{for:'up'},'Rattaché à',pa)),
+    h('label',{for:'uw'},'Mot de passe provisoire (8 caractères minimum)',h('div',{class:'pw'},pw,gen)),
+    ferr,h('div',{class:'dact'},h('span'),btn),res);
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();ferr.textContent='';res.replaceChildren();
+    btn.disabled=true;btn.textContent='Création…';
+    var email=em.value.trim(),pass=pw.value;
+    var r=await callAdmin({action:'create',full_name:nm.value.trim(),email:email,role:ro.value,manager_id:pa.value||null,password:pass});
+    btn.disabled=false;btn.textContent='Créer le compte';
+    if(r.error){ferr.textContent=r.error;return;}
+    toast('Compte créé.');
+    try{await loadPeople();}catch(x){}
+    render();
+    var box=document.getElementById('admin-created');
+    if(box)box.replaceChildren(credNode(email,pass));
+  });
+  return h('section',{class:'panel'},h('h2',{text:'Ajouter une personne'}),
+    h('p',{class:'sub',text:'Le compte est créé tout de suite. Transmettez l’adresse e-mail et le mot de passe provisoire à la personne : elle pourra le changer ensuite avec « Mot de passe oublié ».'}),
+    f,h('div',{id:'admin-created'}));
+}
+function credNode(email,pass){
+  return h('div',{class:'cred'},h('span',{text:'Compte prêt. À transmettre à la personne :'}),
+    h('span',{},'E-mail : ',h('b',{text:email})),h('span',{},'Mot de passe provisoire : ',h('b',{text:pass})),
+    h('button',{class:'btn',type:'button',text:'Copier',onclick:function(){
+      var t='E-mail : '+email+'\nMot de passe provisoire : '+pass;
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Copié.');},function(){toast('Copie impossible, sélectionnez le texte.');});
+      else toast('Copie impossible, sélectionnez le texte.');}}));
+}
+function openPwd(p){
+  var pw=h('input',{type:'text',id:'np',autocomplete:'off',value:genPwd()});
+  var ferr=h('div',{class:'ferr',role:'alert'}),res=h('div');
+  var btn=h('button',{class:'btn primary',type:'submit',text:'Enregistrer'});
+  var f=h('form',{class:'dlg',novalidate:true},
+    h('h2',{text:'Nouveau mot de passe'}),
+    h('p',{class:'sub',text:pname(p)+' · '+(p.email||'')}),
+    h('label',{for:'np'},'Mot de passe (8 caractères minimum)',h('div',{class:'pw'},pw,h('button',{class:'btn',type:'button',text:'Générer',onclick:function(){pw.value=genPwd();}}))),
+    ferr,res,
+    h('div',{class:'dact'},h('span'),h('div',{class:'r'},h('button',{class:'btn',type:'button',text:'Fermer',onclick:closeModal}),btn)));
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();ferr.textContent='';btn.disabled=true;
+    var r=await callAdmin({action:'reset_password',user_id:p.id,password:pw.value});
+    btn.disabled=false;
+    if(r.error){ferr.textContent=r.error;return;}
+    res.replaceChildren(credNode(p.email||'',pw.value));btn.hidden=true;toast('Mot de passe changé.');
+  });
+  var ov=h('div',{class:'ov',onclick:function(e){if(e.target===ov)closeModal();}},f);
+  $('#modal').replaceChildren(ov);document.addEventListener('keydown',escClose);
+}
+async function toggleActive(p){
+  var on=p.active===false;
+  var r=await callAdmin({action:'set_active',user_id:p.id,active:on});
+  if(r.error){toast(r.error);return;}
+  toast(on?'Compte réactivé.':'Compte désactivé : la personne ne peut plus se connecter.');
+  try{await loadPeople();}catch(e){}
+  render();
 }
 async function saveProfile(id,patch){
   var r=await S.sb.from('profiles').update(patch).eq('id',id);
