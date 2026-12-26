@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Planning du cabinet · Maintenance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f2f3ff;--soft:#b9bdea;--accent:#a5abff;--glass:rgba(18,21,52,.55);--edge:rgba(165,171,255,.28);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#060818;color:var(--ink);font:16px/1.6 "Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:24px;overflow:hidden}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;z-index:2;width:100%;max-width:500px;text-align:center;padding:38px 30px;border-radius:22px;background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ico{width:68px;height:68px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:rgba(165,171,255,.16);font-size:2.2rem;line-height:1;animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
+h1{margin:0 0 14px;font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;font-size:1.85rem;line-height:1.2;letter-spacing:.01em;text-wrap:balance}
+.pill{font-family:"Poppins",system-ui,sans-serif;display:inline-block;margin:0 0 18px;padding:5px 14px;border-radius:999px;background:rgba(165,171,255,.18);color:var(--accent);font-size:.84rem;font-weight:600;letter-spacing:.03em}
+p{margin:0 0 12px;color:var(--soft);text-wrap:pretty}
+.wish{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--edge);color:var(--ink);font-weight:600;font-size:1.05rem}
+@media (max-width:420px){main{padding:30px 20px}}
+
+.wish{margin:18px 0 4px;padding-top:16px;font-size:1.02rem;font-weight:500}
+.ny{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;line-height:1.05}
+.ny .g{font-family:"Great Vibes","Brush Script MT","Snell Roundhand",cursive;font-size:3.1rem;font-weight:400;padding:6px 4px 10px;
+ background:linear-gradient(90deg,#ffd37a,#ff8fb1,#9aa4ff,#7ae7ff,#ffd37a);background-size:300% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 6s linear infinite}
+.ny .e{font-size:1.9rem;animation:bob 2.6s ease-in-out infinite}
+.ny .e:last-child{animation-delay:-1.3s}
+@keyframes shine{to{background-position:300% 0}}
+main{background:rgba(14,17,44,.42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+canvas#sk{position:fixed;left:0;bottom:0;width:100%;height:100%;z-index:1;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ny{animation:none}}
+
+.fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.fall i{position:absolute;top:-8vh;font-style:normal;animation:fall linear infinite;opacity:.9}
+@keyframes fall{0%{transform:translateY(-8vh) rotate(0)}100%{transform:translateY(112vh) rotate(360deg)}}
+.santa{position:fixed;top:7vh;left:0;z-index:1;font-size:2.4rem;white-space:nowrap;pointer-events:none;transform:translateX(-120%);animation:fly 24s linear infinite 3s}
+@keyframes fly{0%{transform:translate(-120%,0)}50%{transform:translate(50vw,-14px)}100%{transform:translate(110vw,6px)}}
+.tree{position:fixed;bottom:0;z-index:1;font-size:2.4rem;line-height:1;pointer-events:none;filter:drop-shadow(0 0 10px rgba(120,255,160,.35))}
+.tree.l{left:10px}.tree.r{right:10px}
+@media (max-width:460px){.ny .e{display:none}.ny .g{font-size:2.7rem}}
+@media (prefers-reduced-motion:reduce){.santa{display:none}.fall{display:none}.ico,.ny .e,.ny .g{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas><canvas id="sk"></canvas>
+<div class="fall" id="fall" aria-hidden="true"></div>
+<div class="santa" aria-hidden="true">🎅🛷🦌🦌</div>
+<div class="tree l" aria-hidden="true">🎄</div><div class="tree r" aria-hidden="true">🎄</div>
+<main>
+  <div class="ico" aria-hidden="true">🛠️</div>
+  <h1>Planning du cabinet</h1>
+  <span class="pill">🔧 Site en maintenance</span>
+  <p>Nous effectuons actuellement des travaux de maintenance et ajoutons de nouvelles fonctionnalités. ✨</p>
+  <p>L’outil sera de nouveau disponible très prochainement. Merci de votre compréhension. 🙏</p>
+  <p class="wish">🎄 Joyeux Noël et excellente fin d’année à tous 🥂</p>
+  <p class="ny"><span class="e">🎆</span><span class="g">Bonne année 2027</span><span class="e">🎇</span></p>
+</main>
+<script>
+
+var cv=document.getElementById('fx'),cx=cv.getContext('2d'),W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+size();addEventListener('resize',function(){size();if(typeof onresize2==='function')onresize2();});
+function loop(f){if(still){f(0);f(16);return;}var last=performance.now();(function t(n){var dt=Math.min((n-last)/16.67,3);last=n;f(dt);requestAnimationFrame(t);})(last);}
+
+var R=[],S=[],Q=[],flash=0,fh=0,tick=40,vol=0,small=false;
+var sk=document.getElementById('sk'),sx=sk.getContext('2d');
+function drawSky(){
+  sk.width=W*DPR;sk.height=H*DPR;sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,W,H);
+  var x=-10,seed=11;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  while(x<W){var bw=26+rnd()*48,bh=H*(.04+rnd()*.12);
+    sx.fillStyle='#03040c';sx.fillRect(x,H-bh,bw,bh);
+    for(var wy=H-bh+8;wy<H-6;wy+=11)for(var wx=x+5;wx<x+bw-6;wx+=9)if(rnd()<.17){sx.fillStyle='rgba(255,214,130,'+(.3+rnd()*.5)+')';sx.fillRect(wx,wy,3,4);}
+    x+=bw+(rnd()<.3?7:0);}
+}
+function onresize2(){small=W<600;cx.fillStyle='#060818';cx.fillRect(0,0,W,H);drawSky();}
+onresize2();
+function launch(tx,ty){
+  tx=tx==null?W*(.12+Math.random()*.76):tx;ty=ty==null?H*(.08+Math.random()*.32):ty;
+  R.push({x:W*(.15+Math.random()*.7)*.5+tx*.5,y:H,tx:tx,ty:ty,vx:0,vy:-(H-ty)*.0135,h:Math.floor(Math.random()*360)});
+  var r=R[R.length-1];r.vx=(tx-r.x)/((H-ty)/ (Math.abs(r.vy)*3.2));r.vx=(tx-r.x)*.0135*.5;
+}
+function P(x,y,vx,vy,h,o){o=o||{};S.push({x:x,y:y,vx:vx,vy:vy,h:h,life:1,dec:o.dec||(.008+Math.random()*.012),g:o.g==null?.04:o.g,dr:o.dr||.985,sz:o.sz||1.6,l:o.l||62,tw:o.tw||0});}
+function boom(x,y,h,type){
+  flash=.16;fh=h;
+  if(S.length>1500)return;
+  var k=small?.65:1,i,n,a,v,sp;
+  if(!type){var r=Math.random();type=r<.3?'peony':r<.45?'ring':r<.65?'willow':r<.8?'double':r<.9?'heart':'palm';}
+  if(type==='peony'){n=Math.round(95*k);sp=2.4+Math.random()*2.2;for(i=0;i<n;i++){a=Math.random()*6.283;v=sp*(.15+.85*Math.sqrt(Math.random()));P(x,y,Math.cos(a)*v,Math.sin(a)*v,h+Math.random()*30-15,{tw:.2});}}
+  else if(type==='ring'){n=Math.round(64*k);sp=3+Math.random()*1.6;var tilt=Math.random()*.8+.2;for(i=0;i<n;i++){a=6.283*i/n;P(x,y,Math.cos(a)*sp,Math.sin(a)*sp*tilt,h,{dec:.011});}}
+  else if(type==='willow'){n=Math.round(85*k);for(i=0;i<n;i++){a=Math.random()*6.283;v=1+Math.random()*3.2;P(x,y,Math.cos(a)*v,Math.sin(a)*v,42,{dec:.0032+Math.random()*.003,g:.05,dr:.978,l:68,sz:1.3,tw:.3});}}
+  else if(type==='double'){n=Math.round(80*k);sp=3.4;for(i=0;i<n;i++){a=Math.random()*6.283;v=sp*Math.sqrt(Math.random());P(x,y,Math.cos(a)*v,Math.sin(a)*v,h);}
+    Q.push({t:13,fn:function(){flash=.1;var m=Math.round(45*k);for(var j=0;j<m;j++){var b=6.283*j/m;P(x,y,Math.cos(b)*1.7,Math.sin(b)*1.7,(h+150)%360,{dec:.014});}}});}
+  else if(type==='heart'){n=Math.round(80*k);sp=3.3;for(i=0;i<n;i++){var t=6.283*i/n,hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));P(x,y,hx/16*sp,hy/16*sp,340,{dec:.011,g:.03,sz:1.9});}}
+  else{var arms=6+Math.floor(Math.random()*3);for(var q=0;q<arms;q++){var base=6.283*q/arms+Math.random()*.2;for(i=0;i<14;i++){v=1.2+i*.28;P(x,y,Math.cos(base)*v,Math.sin(base)*v,h,{dec:.012,sz:1.8,dr:.98});}}}
+}
+function stepP(s,dt){s.x+=s.vx*dt;s.y+=s.vy*dt;var d=Math.pow(s.dr,dt);s.vx*=d;s.vy=s.vy*d+s.g*dt;s.life-=s.dec*dt;}
+addEventListener('pointerdown',function(e){if(!still)launch(e.clientX,e.clientY);});
+loop(function(dt){
+  cx.globalCompositeOperation='source-over';
+  cx.fillStyle='rgba(6,8,24,'+(still?1:.2)+')';cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';
+  if(flash>0){cx.fillStyle='hsla('+fh+',90%,55%,'+(flash*.5)+')';cx.fillRect(0,0,W,H);flash-=.012*dt;}
+  tick+=dt;vol+=dt;
+  if(!still){
+    if(tick>45+Math.random()*40){tick=0;launch();}
+    if(vol>900){vol=0;for(var v=0;v<7;v++)Q.push({t:v*9,fn:function(){launch();}});}
+  }
+  if(still&&!S.length&&!R.length){for(var k=0;k<5;k++){var bx=W*(.1+k*.2),by=H*(.1+Math.random()*.22);boom(bx,by,Math.random()*360);}
+    for(var z=0;z<S.length;z++)for(var f=0;f<22;f++)stepP(S[z],1);}
+  for(var q=Q.length-1;q>=0;q--){Q[q].t-=dt;if(Q[q].t<=0){var fn=Q[q].fn;Q.splice(q,1);fn();}}
+  for(var i=R.length-1;i>=0;i--){var r=R[i];
+    cx.fillStyle='hsl('+r.h+',100%,82%)';cx.beginPath();cx.arc(r.x,r.y,2.1,0,6.283);cx.fill();
+    if(Math.random()<.8)P(r.x,r.y,(Math.random()-.5)*.6,.6+Math.random()*.6,38,{dec:.06,g:.02,sz:1.1,l:75});
+    r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy*=Math.pow(.987,dt);
+    if(r.y<=r.ty||r.vy>-1.3){boom(r.x,r.y,r.h);R.splice(i,1);}
+  }
+  for(var j=S.length-1;j>=0;j--){var s=S[j],al=s.life;
+    if(s.tw&&Math.random()<s.tw)al*=.25;
+    cx.fillStyle='hsla('+s.h+',100%,'+(s.l+(1-s.life)*0)+'%,'+Math.max(al,0)+')';
+    cx.beginPath();cx.arc(s.x,s.y,s.sz*(.6+.4*s.life),0,6.283);cx.fill();
+    stepP(s,dt);
+    if(s.life<=0)S.splice(j,1);
+  }
+  if(!still&&!R.length&&!S.length&&!Q.length)launch();
+});
+
+
+(function(){var f=document.getElementById('fall');if(!f)return;var E=['🎉','✨','🎄','🥂','❄️','🎅','🎁','⛄','🎊','⭐','🎆','🦌'];
+for(var i=0;i<18;i++){var e=document.createElement('i');e.textContent=E[i%E.length];e.style.left=(Math.random()*96)+'%';
+e.style.fontSize=(16+Math.random()*16)+'px';e.style.animationDuration=(9+Math.random()*9)+'s';e.style.animationDelay=(-Math.random()*16)+'s';f.appendChild(e);}})();
+</script>
+</body>
+</html>
